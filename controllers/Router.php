@@ -5,8 +5,6 @@ require_once __DIR__ . '/ProductController.php';
 require_once __DIR__ . '/CategoryController.php';
 require_once __DIR__ . '/UserController.php';
 require_once __DIR__ . '/AdminController.php';
-require_once __DIR__ . '/CartController.php';
-require_once __DIR__ . '/OrderController.php';
 
 class Router {
     private $routes = [];
@@ -85,13 +83,13 @@ class Router {
             'admin/authenticate' => ['controller' => 'UserController', 'action' => 'authenticate'],
             'admin/logout' => ['controller' => 'AdminController', 'action' => 'logout'],
             
-            // Cart routes
-            'cart' => ['controller' => 'CartController', 'action' => 'showCart'],
-            
-            // Order routes
-            'checkout' => ['controller' => 'OrderController', 'action' => 'showCheckout'],
-            'order' => ['controller' => 'OrderController', 'action' => 'showOrder'],
-            'orders' => ['controller' => 'OrderController', 'action' => 'showUserOrders'],
+            // Cart & Order routes (xóa các dòng này)
+            // 'cart' => ['controller' => 'CartController', 'action' => 'showCart'],
+            // 'add-to-cart' => ['controller' => 'CartController', 'action' => 'addToCart'],
+            // 'remove-from-cart' => ['controller' => 'CartController', 'action' => 'removeFromCart'],
+            // 'update-cart' => ['controller' => 'CartController', 'action' => 'updateCart'],
+            // 'checkout' => ['controller' => 'OrderController', 'action' => 'showCheckout'],
+            // 'place-order' => ['controller' => 'OrderController', 'action' => 'placeOrder'],
             
             // Admin upload routes
             'admin/upload-image' => ['controller' => 'AdminController', 'action' => 'uploadImage'],
@@ -176,20 +174,8 @@ class Router {
             session_start();
         }
         
-        // Map API routes to controllers
-        $apiRoutes = [
-            'api/cart/add' => ['CartController', 'addToCart'],
-            'api/cart/update' => ['CartController', 'updateCart'],
-            'api/cart/remove' => ['CartController', 'removeFromCart'],
-            'api/cart/get' => ['CartController', 'getCart'],
-            'api/cart/clear' => ['CartController', 'clearCart'],
-            'api/order/create' => ['OrderController', 'createOrder'],
-            'api/order/apply-coupon' => ['OrderController', 'applyCoupon'],
-            'api/order/calculate-shipping' => ['OrderController', 'calculateShipping'],
-            'api/order/check-payment' => ['OrderController', 'checkPayment'],
-            'api/order/update-payment-status' => ['OrderController', 'updatePaymentStatus'],
-            'api/order/cancel' => ['OrderController', 'cancelOrder']
-        ];
+        // API routes have been removed - website only shows contact info
+        $apiRoutes = [];
         
         if (isset($apiRoutes[$routeKey])) {
             $controllerName = $apiRoutes[$routeKey][0];
@@ -252,18 +238,14 @@ class Router {
     
     // Generate URL
     public function url($page, $action = null, $params = []) {
-        $url = "index.php?page={$page}";
-        
+        $url = "/go/{$page}";
         if ($action) {
-            $url .= "&action={$action}";
+            $url .= "?action={$action}";
         }
-        
         if (!empty($params)) {
-            foreach ($params as $key => $value) {
-                $url .= "&{$key}=" . urlencode($value);
-            }
+            $query = http_build_query($params);
+            $url .= ($action ? '&' : '?') . $query;
         }
-        
         return $url;
     }
     

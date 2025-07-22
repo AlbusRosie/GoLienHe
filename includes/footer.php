@@ -261,7 +261,7 @@
                 <div class="col-lg-2 col-md-6 mb-4">
                     <h6 class="footer-title">Liên kết</h6>
                     <ul class="footer-links">
-                        <li><a href="index.php?page=about">Về chúng tôi</a></li>
+                        <li><a href="/go/about">Về chúng tôi</a></li>
                         <li><a href="index.php?page=stores">Cửa hàng</a></li>
                         <li><a href="index.php?page=cooperation">Hợp tác</a></li>
                         <li><a href="index.php?page=news">Tin tức</a></li>
@@ -283,7 +283,7 @@
                 <div class="col-lg-2 col-md-6 mb-4">
                     <h6 class="footer-title">Hỗ trợ</h6>
                     <ul class="footer-links">
-                        <li><a href="index.php?page=contact">Liên hệ</a></li>
+                        <li><a href="/go/contact">Liên hệ</a></li>
                         <li><a href="index.php?page=shipping">Vận chuyển</a></li>
                         <li><a href="index.php?page=warranty">Bảo hành</a></li>
                         <li><a href="index.php?page=faq">FAQ</a></li>

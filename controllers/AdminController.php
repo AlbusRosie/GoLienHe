@@ -3,13 +3,11 @@ require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../models/Product.php';
 require_once __DIR__ . '/../models/Category.php';
 require_once __DIR__ . '/../models/User.php';
-require_once __DIR__ . '/../models/Order.php';
 
 class AdminController extends BaseController {
     private $productModel;
     private $categoryModel;
     private $userModel;
-    private $orderModel;
     
     public function __construct($conn = null) {
         parent::__construct();
@@ -19,7 +17,6 @@ class AdminController extends BaseController {
         $this->productModel = new Product($this->conn);
         $this->categoryModel = new Category($this->conn);
         $this->userModel = new User($this->conn);
-        $this->orderModel = new Order($this->conn);
     }
     
     // Dashboard chính
@@ -30,13 +27,9 @@ class AdminController extends BaseController {
         $totalProducts = $this->productModel->getTotal();
         $totalCategories = $this->categoryModel->getTotal();
         $totalUsers = $this->userModel->getTotal();
-        $totalOrders = $this->orderModel->getTotal();
         
         // Sản phẩm mới nhất
         $recentProducts = $this->productModel->getLatest(5);
-        
-        // Đơn hàng gần đây
-        $recentOrders = $this->orderModel->getAll(5, 0);
         
         // Danh mục phổ biến
         $popularCategories = $this->categoryModel->getPopular(5);
@@ -45,9 +38,7 @@ class AdminController extends BaseController {
             'totalProducts' => $totalProducts,
             'totalCategories' => $totalCategories,
             'totalUsers' => $totalUsers,
-            'totalOrders' => $totalOrders,
             'recentProducts' => $recentProducts,
-            'recentOrders' => $recentOrders,
             'popularCategories' => $popularCategories
         ];
         

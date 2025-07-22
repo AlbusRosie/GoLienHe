@@ -288,41 +288,6 @@ body {
     color: var(--accent-color);
 }
 
-.cart-icon {
-    color: var(--text-dark);
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: color 0.3s ease;
-}
-
-.cart-icon:hover {
-    color: var(--accent-color);
-    text-decoration: none;
-}
-
-.cart-badge {
-    position: absolute;
-    top: -8px;
-    right: -8px;
-    background: var(--danger-color);
-    color: var(--white);
-    border-radius: 50%;
-    width: 18px;
-    height: 18px;
-    font-size: 11px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-}
-
-.cart-text {
-    font-size: 14px;
-    font-weight: 400;
-}
-
 /* Navigation */
 .navbar-nav .nav-link {
     font-weight: 400;
@@ -596,39 +561,37 @@ body {
 }
 
 /* Buttons */
+.btn, .btn-lg, .btn-primary, .btn-outline-dark {
+    border-radius: 0 !important;
+    font-family: inherit !important;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    font-size: 1.1rem;
+    transition: all 0.2s;
+    box-shadow: none;
+}
 .btn-primary {
-    background: var(--white);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    padding: 12px 24px;
-    font-weight: 500;
-    font-size: 14px;
-    color: white;
-    transition: all 0.3s ease;
+    background: #222 !important;
+    color: #fff !important;
+    border: 1.5px solid #222 !important;
 }
-
-.btn-primary:hover {
-    background: var(--bg-light);
-    border-color: var(--accent-color);
-    color: var(--text-dark);
-    transform: none;
+.btn-primary:hover, .btn-primary:focus {
+    background: #444 !important;
+    color: #fff !important;
+    border-color: #444 !important;
 }
-
-.btn-outline-primary {
-    color: var(--text-dark);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    padding: 12px 24px;
-    font-weight: 500;
-    font-size: 14px;
-    transition: all 0.3s ease;
+.btn-outline-dark {
+    background: #fff !important;
+    color: #222 !important;
+    border: 1.5px solid #222 !important;
 }
-
-.btn-outline-primary:hover {
-    background: var(--bg-light);
-    border-color: var(--accent-color);
-    color: var(--text-dark);
-    transform: none;
+.btn-outline-dark:hover, .btn-outline-dark:focus {
+    background: #222 !important;
+    color: #fff !important;
+    border-color: #222 !important;
 }
 
 /* Customer Reviews */

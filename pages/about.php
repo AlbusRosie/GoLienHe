@@ -21,7 +21,7 @@
 .about-hero {
     position: relative;
     z-index: 2;
-    padding: 4rem 0;
+    padding: 0 0;
 }
 
 .about-badge {
@@ -107,6 +107,7 @@
     font-size: 2.5rem;
     font-weight: 300;
     color: #1a1a1a;
+    margin-top: 2rem;
     margin-bottom: 1rem;
     letter-spacing: -1px;
 }
@@ -439,7 +440,7 @@
     }
     
     .about-section {
-        padding: 6rem 0;
+        padding: 0 0;
     }
     
     .about-description {
@@ -449,6 +450,7 @@
     }
     
     .section-title {
+        margin-top: 2rem;
         font-size: 2rem;
     }
     
@@ -704,7 +706,7 @@
                         và nhận báo giá tốt nhất!
                     </p>
             <div class="cta-buttons">
-                <a href="index.php?page=contact" class="btn-primary-custom">
+                <a href="/contact" class="btn-primary-custom">
                     <i class="fas fa-phone"></i>
                     Liên hệ ngay
                 </a>

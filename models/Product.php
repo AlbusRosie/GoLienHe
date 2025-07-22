@@ -9,47 +9,44 @@ class Product {
     }
     
     // Lấy tất cả sản phẩm
-    public function getAll($limit = null, $offset = null, $category_id = null, $search = null, $min_price = null, $max_price = null) {
+    public function getAll($limit = null, $offset = null, $category_id = null, $search = null, $min_price = null, $max_price = null, $status = null) {
         $sql = "SELECT p.*, c.name as category_name 
                 FROM products p 
                 LEFT JOIN categories c ON p.category_id = c.id 
-                WHERE p.status = 'active'";
+                WHERE 1=1";
         $params = [];
         
+        if ($status) {
+            $sql .= " AND p.status = ?";
+            $params[] = $status;
+        }
         if ($category_id) {
             $sql .= " AND p.category_id = ?";
             $params[] = $category_id;
         }
-        
         if ($search) {
             $sql .= " AND (p.name LIKE ? OR p.description LIKE ?)";
             $params[] = "%$search%";
             $params[] = "%$search%";
         }
-        
         if ($min_price !== null) {
             $sql .= " AND p.price >= ?";
             $params[] = $min_price;
         }
-        
         if ($max_price !== null) {
             $sql .= " AND p.price <= ?";
             $params[] = $max_price;
         }
-        
         $sql .= " ORDER BY p.id DESC";
-        
         if ($limit) {
             $sql .= " LIMIT $limit";
             if ($offset) {
                 $sql .= " OFFSET $offset";
             }
         }
-        
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         $products = $stmt->fetchAll();
-        
         // Xử lý màu sắc cho tất cả sản phẩm
         foreach ($products as &$product) {
             if (!empty($product['color'])) {
@@ -65,7 +62,6 @@ class Product {
             }
         }
         unset($product);
-        
         return $products;
     }
     
@@ -315,26 +311,60 @@ class Product {
         return $stmt->fetchAll();
     }
     
-    // Tìm kiếm sản phẩm
-    public function search($keyword, $limit = null, $offset = null) {
+    // Tìm kiếm sản phẩm (theo tên, mô tả, tên danh mục, id, khoảng giá)
+    public function search($keyword, $limit = null, $offset = null, $min_price = null, $max_price = null) {
         $sql = "SELECT p.*, c.name as category_name 
                 FROM products p 
                 LEFT JOIN categories c ON p.category_id = c.id 
-                WHERE p.status = 'active' AND 
-                      (p.name LIKE ? OR p.description LIKE ? OR c.name LIKE ?) 
-                ORDER BY p.id DESC";
-        
+                WHERE p.status = 'active'";
+        $params = [];
+        if ($keyword !== '') {
+            if (is_numeric($keyword)) {
+                $sql .= " AND (p.id = ? OR p.name LIKE ? OR p.description LIKE ? OR c.name LIKE ?)";
+                $params[] = (int)$keyword;
+                $params[] = "%$keyword%";
+                $params[] = "%$keyword%";
+                $params[] = "%$keyword%";
+            } else {
+                $sql .= " AND (p.name LIKE ? OR p.description LIKE ? OR c.name LIKE ?)";
+                $params[] = "%$keyword%";
+                $params[] = "%$keyword%";
+                $params[] = "%$keyword%";
+            }
+        }
+        if ($min_price !== null && $min_price !== '') {
+            $sql .= " AND p.price >= ?";
+            $params[] = $min_price;
+        }
+        if ($max_price !== null && $max_price !== '') {
+            $sql .= " AND p.price <= ?";
+            $params[] = $max_price;
+        }
+        $sql .= " ORDER BY p.id DESC";
         if ($limit) {
             $sql .= " LIMIT $limit";
             if ($offset) {
                 $sql .= " OFFSET $offset";
             }
         }
-        
-        $keyword = "%$keyword%";
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([$keyword, $keyword, $keyword]);
-        return $stmt->fetchAll();
+        $stmt->execute($params);
+        $products = $stmt->fetchAll();
+        // Xử lý màu sắc cho tất cả sản phẩm
+        foreach ($products as &$product) {
+            if (!empty($product['color'])) {
+                $colors = json_decode($product['color'], true);
+                if (is_array($colors)) {
+                    $product['colors_array'] = $colors;
+                } else {
+                    $product['colors_array'] = array_filter(array_map('trim', explode(',', $product['color'])));
+                }
+            } else {
+                $product['colors_array'] = [];
+            }
+        }
+        unset($product);
+        return $products;
     }
     
     // Lấy sản phẩm có giảm giá
@@ -593,6 +623,37 @@ class Product {
             return $product['price'] - $product['sale'];
         }
         return $product['price'];
+    }
+
+    // Đếm tổng số sản phẩm theo từ khóa tìm kiếm và khoảng giá
+    public function countSearch($keyword, $min_price = null, $max_price = null) {
+        $sql = "SELECT COUNT(*) FROM products p LEFT JOIN categories c ON p.category_id = c.id WHERE p.status = 'active'";
+        $params = [];
+        if ($keyword !== '') {
+            if (is_numeric($keyword)) {
+                $sql .= " AND (p.id = ? OR p.name LIKE ? OR p.description LIKE ? OR c.name LIKE ?)";
+                $params[] = (int)$keyword;
+                $params[] = "%$keyword%";
+                $params[] = "%$keyword%";
+                $params[] = "%$keyword%";
+            } else {
+                $sql .= " AND (p.name LIKE ? OR p.description LIKE ? OR c.name LIKE ?)";
+                $params[] = "%$keyword%";
+                $params[] = "%$keyword%";
+                $params[] = "%$keyword%";
+            }
+        }
+        if ($min_price !== null && $min_price !== '') {
+            $sql .= " AND p.price >= ?";
+            $params[] = $min_price;
+        }
+        if ($max_price !== null && $max_price !== '') {
+            $sql .= " AND p.price <= ?";
+            $params[] = $max_price;
+        }
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchColumn();
     }
 }
 ?> 

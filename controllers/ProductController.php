@@ -82,49 +82,6 @@ class ProductController extends BaseController {
         $this->render('product', $data);
     }
     
-    // API: Thêm vào giỏ hàng
-    public function addToCart() {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->jsonResponse(['error' => 'Method not allowed'], 405);
-        }
-        
-        $data = $this->getPostData();
-        $productId = (int)$data['product_id'] ?? 0;
-        $quantity = (int)$data['quantity'] ?? 1;
-        $options = $data['options'] ?? [];
-        
-        if (!$productId) {
-            $this->jsonResponse(['error' => 'Product ID is required'], 400);
-        }
-        
-        // Validate product exists
-        $product = $this->productModel->getById($productId);
-        if (!$product) {
-            $this->jsonResponse(['error' => 'Product not found'], 404);
-        }
-        
-        // Initialize cart if not exists
-        if (!isset($_SESSION['cart'])) {
-            $_SESSION['cart'] = [];
-        }
-        
-        // Add to cart
-        $cartItem = [
-            'product_id' => $productId,
-            'quantity' => $quantity,
-            'options' => $options,
-            'price' => $this->productModel->getCurrentPrice($product)
-        ];
-        
-        $_SESSION['cart'][] = $cartItem;
-        
-        $this->jsonResponse([
-            'success' => true,
-            'message' => 'Product added to cart',
-            'cart_count' => count($_SESSION['cart'])
-        ]);
-    }
-    
     // API: Tìm kiếm sản phẩm
     public function search() {
         $search = isset($_GET['q']) ? $this->sanitize($_GET['q']) : '';

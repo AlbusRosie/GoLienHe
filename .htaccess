@@ -1,17 +1,17 @@
 RewriteEngine On
-RewriteBase /
+RewriteBase /go
 
 # Chuyển hướng HTTPS sang HTTP cho localhost (tùy chọn)
 RewriteCond %{HTTPS} on
 RewriteCond %{HTTP_HOST} localhost
 RewriteRule ^(.*)$ http://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
-# Nếu file/directory không tồn tại
+# Nếu request là file hoặc thư mục thật thì giữ nguyên
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 
-# Rewrite tất cả request đến index.php
-RewriteRule ^(.*)$ index.php?page=$1 [QSA,L]
+# Rewrite URL đẹp: /ten-trang => index.php?page=ten-trang
+RewriteRule ^([a-zA-Z0-9-_]+)/?$ index.php?page=$1 [QSA,L]
 
 # Bảo vệ file .htaccess
 <Files .htaccess>

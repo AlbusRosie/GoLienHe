@@ -103,21 +103,3 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 
-function updateCartCount() {
-    fetch('index.php?page=api/cart/get')
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                document.querySelectorAll('.cart-count').forEach(function(el) {
-                    el.textContent = data.cart_count;
-                });
-            }
-        });
-}
-
-// Cập nhật cart count khi trang load
-document.addEventListener('DOMContentLoaded', function() {
-    updateCartCount();
-});
-
-

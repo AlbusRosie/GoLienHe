@@ -22,7 +22,7 @@ class BaseController {
             echo "<div style='padding:40px;text-align:center;font-family:sans-serif;color:#c82333;background:#f8d7da;border-radius:12px;margin:40px auto;max-width:500px;'>";
             echo "<h1>Không tìm thấy view: <code>{$view}</code></h1>";
             if (isset($message)) echo "<p>" . htmlspecialchars($message) . "</p>";
-            echo "<a href='index.php' style='color:#721c24;'>Quay về trang chủ</a>";
+            echo "<a href='/go/' style='color:#721c24;'>Quay về trang chủ</a>";
             echo "</div>";
         }
     }
@@ -59,7 +59,7 @@ class BaseController {
     // Require authentication
     protected function requireAuth() {
         if (!$this->isLoggedIn()) {
-            $this->redirect('index.php?page=login');
+            $this->redirect('/go/login');
         }
     }
     
@@ -67,7 +67,7 @@ class BaseController {
     protected function requireAdmin() {
         $this->requireAuth();
         if (!$this->isAdmin()) {
-            $this->redirect('index.php?page=home');
+            $this->redirect('/go/home');
         }
     }
     

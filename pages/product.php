@@ -1,4 +1,9 @@
 <?php
+// Clear cache headers
+header("Cache-Control: no-cache, no-store, must-revalidate");
+header("Pragma: no-cache");
+header("Expires: 0");
+
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/Product.php';
@@ -36,6 +41,12 @@ $product['description_gallery'] = $productModel->getProductImages($product_id, '
 
 // Lấy chi tiết sản phẩm từ detail_products
 $productDetails = $productModel->getDetails($product_id);
+
+// Debug: Kiểm tra dữ liệu được load
+if (isset($_GET['debug']) && $_GET['debug'] == '1') {
+    error_log("Product ID: " . $product_id);
+    error_log("Product Details: " . print_r($productDetails, true));
+}
 
 // Lấy product options
 $productOptions = $productOptionModel->getByProductId($product_id);
@@ -993,13 +1004,12 @@ unset($relatedProduct);
                     <div class="thumbnail-column me-3">
                         <div class="thumbnail-scroll-container">
                             <?php 
-                            $allImages = array_merge($product['gallery'], $product['description_gallery']);
-                            $maxThumbnails = 8;
-                            $thumbnailCount = 0;
+                            // Chỉ load từ main images
+                            $mainImages = $product['gallery'];
                             
-                            // Hiển thị ảnh từ gallery
-                            foreach ($allImages as $index => $image) {
-                                if ($thumbnailCount >= $maxThumbnails) break;
+                            // Chỉ hiển thị số ảnh thực tế có trong database
+                            if (!empty($mainImages)) {
+                                foreach ($mainImages as $index => $image) {
                                 $isActive = ($index === 0) ? 'active' : '';
                                 ?>
                                 <div class="thumbnail-item mb-2">
@@ -1009,21 +1019,17 @@ unset($relatedProduct);
                                          onclick="setMainImage(this, '<?php echo htmlspecialchars($image['image_path']); ?>')">
                                 </div>
                                 <?php
-                                $thumbnailCount++;
-                            }
-                            
-                            // Nếu không đủ ảnh, thêm ảnh mặc định
-                            while ($thumbnailCount < $maxThumbnails) {
-                                $isActive = ($thumbnailCount === 0 && empty($allImages)) ? 'active' : '';
+                                }
+                            } else {
+                                // Chỉ hiển thị 1 ảnh mặc định nếu không có ảnh nào
                                 ?>
                                 <div class="thumbnail-item mb-2">
                                     <img src="assets/uploads/product-default.jpg" 
-                                         alt="Thumbnail <?php echo $thumbnailCount + 1; ?>" 
-                                         class="thumbnail-image <?php echo $isActive; ?>" 
+                                         alt="Thumbnail 1" 
+                                         class="thumbnail-image active" 
                                          onclick="setMainImage(this, 'assets/uploads/product-default.jpg')">
                                 </div>
                                 <?php
-                                $thumbnailCount++;
                             }
                             ?>
                         </div>
@@ -1232,6 +1238,17 @@ unset($relatedProduct);
                     </div>
                     <?php endif; ?>
                     
+                    <!-- Debug info (tạm thời) -->
+                    <?php if (isset($_GET['debug']) && $_GET['debug'] == '1'): ?>
+                    <div class="product-info-section" style="background: #f8f9fa; padding: 10px; border-radius: 5px; margin-top: 10px;">
+                        <h6>Debug Info:</h6>
+                        <p><strong>Product ID:</strong> <?php echo $product_id; ?></p>
+                        <p><strong>Product Name:</strong> <?php echo htmlspecialchars($product['name']); ?></p>
+                        <p><strong>Product Details Count:</strong> <?php echo count($productDetails); ?></p>
+                        <pre><?php print_r($productDetails); ?></pre>
+                    </div>
+                    <?php endif; ?>
+                    
                     <!-- Quantity Selection -->
                     <div class="product-info-section">
                         <div class="quantity-action">
@@ -1246,8 +1263,7 @@ unset($relatedProduct);
                         <!-- Action Buttons -->
                         <div class="product-action-row">
                             <!-- Nút thêm vào giỏ hàng -->
-                            <button class="btn-add-cart" onclick="addToCart()">THÊM VÀO GIỎ</button>
-                            <button class="btn-buy-now" onclick="buyNow()">MUA NGAY</button>
+                            <button class="btn-add-cart" onclick="showContactInfo()">LIÊN HỆ NGAY</button>
                         </div>
                     </div>
                     
@@ -1514,21 +1530,6 @@ unset($relatedProduct);
     </div>
 </section>
 
-<div id="cart-toast" style="
-    display:none;
-    position: fixed;
-    bottom: 32px;
-    right: 32px;
-    background: #222;
-    color: #fff;
-    padding: 16px 28px;
-    border-radius: 8px;
-    font-size: 1rem;
-    z-index: 9999;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-    transition: opacity 0.3s;
-"></div>
-
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 // Đảm bảo các hàm ở phạm vi global
@@ -1537,11 +1538,12 @@ unset($relatedProduct);
 let currentImageIndex = 0;
 const images = [
     <?php 
-    $allImages = array_merge($product['gallery'], $product['description_gallery']);
-    if (!empty($allImages)) {
-        foreach ($allImages as $index => $image) {
+    // Chỉ load từ main images
+    $mainImages = $product['gallery'];
+    if (!empty($mainImages)) {
+        foreach ($mainImages as $index => $image) {
             echo "'" . htmlspecialchars($image['image_path']) . "'";
-            if ($index < count($allImages) - 1) echo ',';
+            if ($index < count($mainImages) - 1) echo ',';
         }
     } else {
         echo "'" . ($product['image_'] ?: 'assets/uploads/product-default.jpg') . "'";
@@ -1644,152 +1646,268 @@ document.addEventListener('DOMContentLoaded', function() {
     handleStickyImages();
 });
 
-function addToCart() {
+function showContactInfo() {
+    // Tạo modal hiển thị thông tin liên hệ
+    const modal = document.createElement('div');
+    modal.className = 'contact-modal';
+    modal.innerHTML = `
+        <div class="contact-modal-content">
+            <div class="contact-modal-header">
+                <h3 style="font-family: 'Playfair Display', serif; font-weight: 400; letter-spacing: 1px;">Thông Tin Liên Hệ</h3>
+                <button class="close-btn" onclick="closeContactModal()">&times;</button>
+            </div>
+            <div class="contact-modal-body">
+                <div class="contact-info">
+                    <div class="contact-info-block">
+                        <div class="contact-info-icon">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div class="contact-info-content">
+                            <h6>Công Ty TNHH EMCwood</h6>
+                            <p>Chuyên cung cấp nội thất gỗ cao cấp</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-info-block">
+                        <div class="contact-info-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div class="contact-info-content">
+                            <h6>Hotline</h6>
+                            <a href="tel:0901234567">090-123-4567</a>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-info-block">
+                        <div class="contact-info-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="contact-info-content">
+                            <h6>Địa chỉ</h6>
+                            <p>68 Phạm Ngọc Thảo, Tây Thạnh, Tân Phú, Hồ Chí Minh</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-info-block">
+                        <div class="contact-info-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="contact-info-content">
+                            <h6>Giờ làm việc</h6>
+                            <p>Thứ 2 - Chủ nhật: 8:00 - 20:00</p>
+                        </div>
+                    </div>
+                    
+                    <div class="social-links-contact">
+                        <a href="https://facebook.com/emcwood" class="social-link-contact" title="Facebook" target="_blank">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://instagram.com/emcwood" class="social-link-contact" title="Instagram" target="_blank">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://zalo.me/0901234567" class="social-link-contact" title="Zalo" target="_blank">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                        <a href="https://youtube.com/emcwood" class="social-link-contact" title="YouTube" target="_blank">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
     
-    const quantity = document.getElementById('quantity').value;
-    const productId = <?php echo $product_id; ?>;
-    
-    // Lấy màu sắc
-    let selectedColor = null;
-    const colorEl = document.querySelector('.color-option.selected');
-    if (colorEl) {
-        selectedColor = colorEl.getAttribute('data-color');
-    }
-    
-    // Lấy các option khác
-    let selectedOptions = {};
-    if (selectedColor) {
-        selectedOptions['Màu sắc'] = selectedColor;
-    }
-    if (Array.isArray(productOptions)) {
-        productOptions.forEach(option => {
-            const selectedValue = document.querySelector(`input[name="option_${option.id}"]:checked`);
-            if (selectedValue) {
-                selectedOptions[option.name] = selectedValue.value;
+    // Thêm CSS cho modal
+    const style = document.createElement('style');
+    style.textContent = `
+        .contact-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        }
+        .contact-modal-content {
+            background: white;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 24px;
+            max-width: 600px;
+            width: 95%;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.15);
+            border: 1px solid #f0f0f0;
+        }
+        .contact-modal-header {
+            background: linear-gradient(135deg, #ff6b35, #ff8c42);
+            color: white;
+            padding: 2rem 2rem 1rem 2rem;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .contact-modal-header h3 {
+            margin: 0;
+            color: white;
+            font-size: 2rem;
+            font-weight: 300;
+            letter-spacing: -1px;
+            font-family: 'Playfair Display', serif;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            line-height: 1;
+        }
+        .close-btn:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        .contact-modal-body {
+            padding: 2rem;
+        }
+        .contact-info-block {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 16px;
+            border: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+        .contact-info-block:hover {
+            background: #f0f0f0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .contact-info-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #ff6b35, #ff8c42);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.3);
+        }
+        .contact-info-content h6 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #1a1a1a;
+            font-family: 'Playfair Display', serif;
+        }
+        .contact-info-content p, .contact-info-content a {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 0;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            line-height: 1.5;
+}
+        .contact-info-content a:hover {
+            color: #ff6b35;
+        }
+        .social-links-contact {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #f0f0f0;
+        }
+        .social-link-contact {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: #666;
+            border: 2px solid #f0f0f0;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        .social-link-contact:hover {
+            background: linear-gradient(135deg, #ff6b35, #ff8c42);
+            border-color: #ff6b35;
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.3);
+            color: white;
+        }
+        @media (max-width: 768px) {
+            .contact-modal-content {
+                width: 95%;
+                max-height: 90vh;
+                border-radius: 16px;
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
             }
-        });
-    }
-    
-    // Chuẩn hóa selectedOptions: sort key trước khi gửi
-    selectedOptions = Object.keys(selectedOptions).sort().reduce((obj, key) => {
-        obj[key] = selectedOptions[key];
-        return obj;
-    }, {});
-
-    // Kiểm tra thiếu màu sắc
-    if (!selectedColor && document.querySelector('.color-option')) {
-        Swal.fire({
-            icon: 'warning',
-            title: 'Vui lòng chọn màu sắc!',
-            showConfirmButton: true
-        });
-        return;
-    }
-
-    // Kiểm tra thiếu tất cả options (không chỉ is_required = 1)
-    let missingOptions = [];
-    if (Array.isArray(productOptions)) {
-        productOptions.forEach(option => {
-            const selectedValue = document.querySelector(`input[name="option_${option.id}"]:checked`);
-            if (!selectedValue) missingOptions.push(option.name);
-        });
-    }
-    if (missingOptions.length > 0) {
-        Swal.fire({
-            icon: 'warning',
-            title: 'Thiếu tùy chọn!',
-            text: 'Vui lòng chọn: ' + missingOptions.join(', '),
-            showConfirmButton: true
-        });
-        return;
-    }
-
-    // Gửi request trực tiếp đến CartController
-    
-    // Thêm timeout để tránh vòng lặp vô hạn
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 giây timeout
-    
-    fetch('index.php?page=api/cart/add', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            product_id: productId,
-            quantity: parseInt(quantity),
-            selected_options: selectedOptions
-        }),
-        signal: controller.signal
-    })
-        .then(response => {
-        clearTimeout(timeoutId);
-        return response.json();
-    })
-    .then(data => {
-        if (data.success) {
-            Swal.fire({
-                icon: 'success',
-                title: 'Đã thêm vào giỏ hàng!',
-                showConfirmButton: false,
-                timer: 1500
-            });
-            document.querySelectorAll('.cart-count').forEach(function(el) {
-                el.textContent = data.cart_count;
-            });
-        } else {
-            Swal.fire({
-                icon: 'error',
-                title: 'Lỗi',
-                text: data.message || 'Có lỗi xảy ra khi thêm vào giỏ hàng!'
-            });
+            .contact-modal-header {
+                padding: 1.5rem 1.5rem 1rem 1.5rem;
+            }
+            .contact-modal-header h3 {
+                font-size: 1.5rem;
         }
-    })
-    .catch(error => {
-        clearTimeout(timeoutId);
-        if (error.name === 'AbortError') {
-            Swal.fire({
-                icon: 'error',
-                title: 'Lỗi',
-                text: 'Request timeout - có thể có vòng lặp vô hạn!'
-            });
-        } else {
-            Swal.fire({
-                icon: 'error',
-                title: 'Lỗi',
-                text: 'Không thể thêm vào giỏ hàng! (Lỗi JSON hoặc server)'
-            });
+            .contact-modal-body {
+                padding: 1.5rem;
+            }
+            .contact-info-block {
+                padding: 1rem;
+                gap: 1rem;
+    }
+            .contact-info-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 1.3rem;
+            }
+            .social-link-contact {
+                width: 48px;
+                height: 48px;
+                font-size: 1.2rem;
+            }
         }
-    });
+    `;
+    
+    document.head.appendChild(style);
+    document.body.appendChild(modal);
 }
 
-function buyNow() {
-    const quantity = document.getElementById('quantity').value;
-    const requiredOptions = document.querySelectorAll('input[required]');
-    let isValid = true;
-    let missingOptions = [];
-    requiredOptions.forEach(input => {
-        if (!input.checked) {
-            const optionName = input.closest('.option-group').querySelector('.option-title').textContent.trim();
-            const cleanOptionName = optionName.replace(/\s*\*$/, '');
-            missingOptions.push(cleanOptionName);
-            isValid = false;
+function closeContactModal() {
+    const modal = document.querySelector('.contact-modal');
+    if (modal) {
+        modal.remove();
         }
-    });
-    if (!isValid) {
-        // alert('Vui lòng chọn: ' + missingOptions.join(', '));
-        return;
-    }
-    const selectedOptions = {};
-    productOptions.forEach(option => {
-        const selectedValue = document.querySelector(`input[name="option_${option.id}"]:checked`);
-        if (selectedValue) {
-            selectedOptions[option.name] = {
-                value: selectedValue.value,
-                valueId: selectedValue.getAttribute('data-value-id')
-            };
-        }
-    });
-    // alert('Chuyển đến trang thanh toán với ' + quantity + ' sản phẩm!');
 }
+
+// Function buyNow đã được loại bỏ vì không cần chức năng đặt hàng
 
 function handleStickyImages() {
     const stickyContainer = document.querySelector('.product-images-sticky');
@@ -1808,33 +1926,4 @@ function handleStickyImages() {
 }
 window.addEventListener('scroll', handleStickyImages);
 window.addEventListener('resize', handleStickyImages);
-
-function showCartToast(message) {
-    var toast = document.getElementById('cart-toast');
-    if (!toast) return;
-    toast.textContent = message;
-    toast.style.display = 'block';
-    toast.style.opacity = 1;
-    setTimeout(function() {
-        toast.style.opacity = 0;
-        setTimeout(function() {
-            toast.style.display = 'none';
-        }, 400);
-    }, 2000);
-}
-
-// Thêm hàm updateCartCount nếu chưa có
-if (typeof updateCartCount !== 'function') {
-    function updateCartCount() {
-        fetch('index.php?page=api/cart/get')
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    document.querySelectorAll('.cart-count').forEach(function(el) {
-                        el.textContent = data.cart_count;
-                    });
-                }
-            });
-    }
-}
 </script> 

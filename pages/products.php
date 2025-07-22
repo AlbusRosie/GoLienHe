@@ -108,11 +108,10 @@ function getDiscountPercent($original_price, $current_price) {
 <style>
 /* Hero Section */
 .products-hero {
-    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 50%, #ffffff 100%);
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 30%, #fafafa 70%, #f8f9fa 100%);
     padding: 10px 0;
     position: relative;
     overflow: hidden;
-    font-family: 'Playfair Display', serif;
 }
 
 .products-hero::before {
@@ -122,56 +121,56 @@ function getDiscountPercent($original_price, $current_price) {
     left: 0;
     right: 0;
     bottom: 0;
-    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="0.3" fill="%23000" opacity="0.01"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="0.3" fill="%23000" opacity="0.02"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
     pointer-events: none;
 }
 
 .products-hero-content {
     position: relative;
     z-index: 2;
-    padding: 4rem 0;
+    padding: 0 0;
 }
 
 .products-badge {
     display: inline-block;
-    background: #000000;
+    background: #1a1a1a;
     color: white;
-    padding: 0.6rem 1.2rem;
-    border-radius: 4px;
+    padding: 0.8rem 1.5rem;
+    border-radius: 2px;
     font-size: 0.7rem;
     font-weight: 600;
-    margin-bottom: 2rem;
+    margin-bottom: 2.5rem;
     text-transform: uppercase;
-    letter-spacing: 1.5px;
+    letter-spacing: 2px;
     border-left: 3px solid #ff6b35;
 }
 
 .products-title {
     font-family: 'Playfair Display', serif;
-    font-size: 3.5rem;
+    font-size: 4.5rem;
     font-weight: 300;
-    color: #000000;
+    color: #1a1a1a;
     margin-bottom: 1rem;
     line-height: 1.1;
-    letter-spacing: -1px;
+    letter-spacing: -2px;
 }
 
 .products-subtitle {
     font-family: 'Playfair Display', serif;
-    font-size: 1.3rem;
+    font-size: 1.5rem;
     font-weight: 400;
-    color: #333333;
-    margin-bottom: 1rem;
-    letter-spacing: 0.5px;
+    color: #666;
+    margin-bottom: 2.5rem;
+    letter-spacing: 1px;
 }
 
 .products-description {
-    font-size: 1rem;
-    color: #666666;
-    margin-bottom: 2rem;
+    font-size: 1.1rem;
+    color: #666;
+    margin-bottom: 2.5rem;
     font-weight: 300;
-    line-height: 1.6;
-    letter-spacing: 0.3px;
+    line-height: 1.8;
+    letter-spacing: 0.5px;
 }
 
 .products-features {
@@ -183,7 +182,7 @@ function getDiscountPercent($original_price, $current_price) {
     align-items: center;
     margin-bottom: 1rem;
     font-size: 1rem;
-    color: #000000;
+    color: #1a1a1a;
     font-weight: 400;
     letter-spacing: 0.3px;
 }
@@ -200,14 +199,14 @@ function getDiscountPercent($original_price, $current_price) {
 
 .products-image-container {
     position: relative;
-    border-radius: 8px;
+    border-radius: 0;
     overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
 }
 
 .products-image {
     width: 100%;
-    height: 500px;
+    height: 600px;
     object-fit: cover;
 }
 
@@ -220,9 +219,9 @@ function getDiscountPercent($original_price, $current_price) {
 
 .products-container {
     background: #ffffff;
-    border-radius: 16px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.05);
-    border: 1px solid #e5e5e5;
+    border-radius: 0;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    border: 1px solid #f0f0f0;
     overflow: hidden;
     margin-top: -30px;
     position: relative;
@@ -239,14 +238,14 @@ function getDiscountPercent($original_price, $current_price) {
 .filter-title {
     font-size: 2rem;
     font-weight: 400;
-    color: #000000;
+    color: #1a1a1a;
     margin-bottom: 0.8rem;
     letter-spacing: -0.5px;
 }
 
 .filter-subtitle {
     font-size: 1rem;
-    color: #666666;
+    color: #666;
     margin-bottom: 2rem;
     font-weight: 300;
     line-height: 1.5;
@@ -254,13 +253,13 @@ function getDiscountPercent($original_price, $current_price) {
 
 .filter-form label {
     font-weight: 500;
-    color: #000000;
+    color: #1a1a1a;
     margin-bottom: 0.5rem;
     font-size: 0.9rem;
 }
 
 .filter-form .form-control {
-    border-radius: 8px;
+    border-radius: 0;
     border: 1px solid #d1d1d1;
     font-size: 0.9rem;
     padding: 0.8rem 1rem;
@@ -277,7 +276,7 @@ function getDiscountPercent($original_price, $current_price) {
 }
 
 .filter-form .form-select {
-    border-radius: 8px;
+    border-radius: 0;
     border: 1px solid #d1d1d1;
     font-size: 0.9rem;
     padding: 0.8rem 1rem;
@@ -298,7 +297,7 @@ function getDiscountPercent($original_price, $current_price) {
     height: 1rem;
     margin-right: 0.6rem;
     border: 1px solid #d1d1d1;
-    border-radius: 3px;
+    border-radius: 0;
 }
 
 .filter-form .form-check-input:checked {
@@ -308,59 +307,40 @@ function getDiscountPercent($original_price, $current_price) {
 
 .filter-form .form-check-label {
     font-size: 0.9rem;
-    color: #000000;
+    color: #1a1a1a;
     font-weight: 400;
 }
 
 .filter-form .btn-primary {
-    background: #000000;
+    background: #1a1a1a;
     border: none;
-    border-radius: 8px;
+    border-radius: 0;
     font-size: 1rem;
     font-weight: 500;
     padding: 0.8rem 2rem;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
     position: relative;
     overflow: hidden;
     font-family: inherit;
     width: 100%;
 }
 
-.filter-form .btn-primary::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: #ff6b35;
-    transition: left 0.3s ease;
-}
-
-.filter-form .btn-primary:hover::before {
-    left: 0;
-}
-
-.filter-form .btn-primary span {
-    position: relative;
-    z-index: 2;
-}
-
 .filter-form .btn-primary:hover {
+    background: #1a1a1a;
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    box-shadow: 0 15px 40px rgba(26, 26, 26, 0.2);
 }
 
 .filter-form .btn-outline-secondary {
-    border-radius: 8px;
+    border-radius: 0;
     border: 1px solid #d1d1d1;
     font-size: 0.9rem;
     font-weight: 500;
     padding: 0.8rem 1.5rem;
     transition: all 0.3s ease;
     background: #ffffff;
-    color: #666666;
+    color: #666;
     font-family: inherit;
     width: 100%;
     margin-top: 0.8rem;
@@ -371,14 +351,14 @@ function getDiscountPercent($original_price, $current_price) {
     color: #ff6b35;
     background: #ffffff;
     transform: translateY(-1px);
-    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.1);
+    box-shadow: 0 5px 25px rgba(255, 107, 53, 0.1);
 }
 
 /* Products Grid Section */
 .products-grid-section {
     padding: 3rem;
     background: #ffffff;
-    color: #000000;
+    color: #1a1a1a;
     position: relative;
 }
 
@@ -388,19 +368,20 @@ function getDiscountPercent($original_price, $current_price) {
 }
 
 .products-grid-title {
-    font-size: 2rem;
-    font-weight: 400;
+    font-size: 3rem;
+    font-weight: 300;
     margin-bottom: 0.8rem;
-    letter-spacing: -0.5px;
-    color: #000000;
+    letter-spacing: -1px;
+    color: #1a1a1a;
 }
 
 .products-grid-subtitle {
-    font-size: 1rem;
-    color: #666666;
+    font-size: 1.1rem;
+    color: #666;
     margin-bottom: 2rem;
     font-weight: 300;
-    line-height: 1.5;
+    line-height: 1.8;
+    letter-spacing: 0.5px;
 }
 
 .products-header {
@@ -410,14 +391,14 @@ function getDiscountPercent($original_price, $current_price) {
     margin-bottom: 2rem;
     padding: 1.5rem;
     background: #f8f9fa;
-    border-radius: 12px;
-    border: 1px solid #e5e5e5;
+    border-radius: 0;
+    border: 1px solid #f0f0f0;
 }
 
 .products-count {
     font-size: 1rem;
-    color: #666666;
-    font-weight: 400;
+    color: #666;
+    font-weight: 300;
 }
 
 .view-buttons {
@@ -428,10 +409,10 @@ function getDiscountPercent($original_price, $current_price) {
 .view-btn {
     width: 40px;
     height: 40px;
-    border-radius: 8px;
+    border-radius: 0;
     background: #ffffff;
     border: 1px solid #d1d1d1;
-    color: #666666;
+    color: #666;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -446,100 +427,113 @@ function getDiscountPercent($original_price, $current_price) {
     border-color: #ff6b35;
     color: white;
     transform: translateY(-1px);
-    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.2);
+    box-shadow: 0 5px 25px rgba(255, 107, 53, 0.2);
 }
 
-/* Product Cards */
+/* Product Cards - Giống như trang home */
 .product-card {
-    background: #ffffff;
-    border-radius: 12px;
-    border: 1px solid #e5e5e5;
+    background: white;
+    border-radius: 0;
     overflow: hidden;
-    transition: all 0.3s ease;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    transition: box-shadow 0.3s ease;
     height: 100%;
-    position: relative;
+    border: 1px solid #f0f0f0;
 }
 
 .product-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-    border-color: #ff6b35;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.12);
 }
 
-.product-image-container {
-    position: relative;
-    overflow: hidden;
-    height: 240px;
+.product-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    height: 100%;
+}
+
+.product-link:hover {
+    text-decoration: none;
+    color: inherit;
 }
 
 .product-image {
+    position: relative;
+    height: 300px;
+    overflow: hidden;
+    background: #f8f9fa;
+    border-radius: 0;
+}
+
+.product-image img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.3s ease;
+    transition: opacity 0.3s ease;
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
 }
 
-.product-card:hover .product-image {
-    transform: scale(1.03);
-}
-
-.product-badge {
-    position: absolute;
-    top: 0.8rem;
-    left: 0.8rem;
-    background: #000000;
-    color: white;
-    padding: 0.4rem 0.8rem;
-    border-radius: 6px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    z-index: 2;
+.product-card:hover .product-image img {
+    opacity: 0.9;
 }
 
 .discount-badge {
     position: absolute;
-    top: 0.8rem;
-    right: 0.8rem;
-    background: #ff6b35;
+    top: 20px;
+    left: 20px;
+    background: #1a1a1a;
     color: white;
-    padding: 0.4rem 0.8rem;
-    border-radius: 6px;
-    font-size: 0.8rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0;
+    font-size: 0.7rem;
     font-weight: 600;
-    z-index: 2;
+    letter-spacing: 1px;
+    text-transform: uppercase;
 }
 
 .featured-badge {
     position: absolute;
-    top: 2.5rem;
-    right: 0.8rem;
+    margin-right: 24px;
+    top: 20px;
+    right: 20px;
     background: #ffc107;
-    color: #000000;
-    padding: 0.4rem 0.8rem;
-    border-radius: 6px;
+    color: #1a1a1a;
+    padding: 0.5rem 1rem;
+    border-radius: 0;
     font-size: 0.7rem;
     font-weight: 600;
-    z-index: 2;
+    letter-spacing: 1px;
+    text-transform: uppercase;
 }
 
-.product-content {
-    padding: 1.5rem;
+.product-info {
+    padding: 2rem;
 }
 
-.product-title {
+.product-name {
     font-size: 1.1rem;
-    font-weight: 600;
-    color: #000000;
-    margin-bottom: 0.8rem;
-    line-height: 1.3;
+    font-weight: 400;
+    color: #1a1a1a;
+    margin-bottom: 1.2rem;
+    line-height: 1.5;
+    letter-spacing: 0.2px;
     font-family: 'Playfair Display', serif;
+    min-height: 48px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .product-description {
-    font-size: 0.85rem;
-    color: #666666;
+    font-size: 0.9rem;
+    color: #666;
     margin-bottom: 1rem;
-    line-height: 1.5;
+    line-height: 1.6;
+    font-weight: 300;
 }
 
 .product-details {
@@ -551,7 +545,8 @@ function getDiscountPercent($original_price, $current_price) {
     align-items: center;
     margin-bottom: 0.5rem;
     font-size: 0.8rem;
-    color: #666666;
+    color: #666;
+    font-weight: 300;
 }
 
 .product-detail-item i {
@@ -560,57 +555,28 @@ function getDiscountPercent($original_price, $current_price) {
     color: #ff6b35;
 }
 
-.product-price-section {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1rem;
-}
-
-.product-price {
-    display: flex;
-    flex-direction: column;
-}
 
 .current-price {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: #ff6b35;
-    margin-bottom: 0.2rem;
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: #1a1a1a;
+    letter-spacing: -0.5px;
 }
 
 .original-price {
-    font-size: 0.9rem;
-    color: #999999;
+    font-size: 1rem;
+    color: #999;
     text-decoration: line-through;
+    margin-left: 1rem;
+    font-weight: 300;
 }
 
-.product-action {
-    display: flex;
-    gap: 0.8rem;
-}
-
-.btn-detail {
-    background: #000000;
-    border: none;
-    border-radius: 8px;
-    color: white;
-    padding: 0.6rem 1.2rem;
-    font-size: 0.8rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-}
-
-.btn-detail:hover {
-    background: #ff6b35;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.2);
-    color: white;
-    text-decoration: none;
+.product-sales {
+    font-size: 0.75rem;
+    color: #666;
+    font-weight: 300;
+    letter-spacing: 1px;
+    text-transform: uppercase;
 }
 
 /* Pagination */
@@ -626,10 +592,10 @@ function getDiscountPercent($original_price, $current_price) {
 }
 
 .page-link {
-    border-radius: 8px;
+    border-radius: 0;
     border: 1px solid #d1d1d1;
     background: #ffffff;
-    color: #666666;
+    color: #666;
     padding: 0.6rem 1rem;
     font-weight: 500;
     transition: all 0.3s ease;
@@ -640,7 +606,7 @@ function getDiscountPercent($original_price, $current_price) {
     border-color: #ff6b35;
     color: white;
     transform: translateY(-1px);
-    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.2);
+    box-shadow: 0 5px 25px rgba(255, 107, 53, 0.2);
 }
 
 .page-item.active .page-link {
@@ -653,7 +619,7 @@ function getDiscountPercent($original_price, $current_price) {
 .empty-state {
     text-align: center;
     padding: 3rem 2rem;
-    color: #666666;
+    color: #666;
 }
 
 .empty-state i {
@@ -665,12 +631,12 @@ function getDiscountPercent($original_price, $current_price) {
 .empty-state h4 {
     font-size: 1.3rem;
     margin-bottom: 0.8rem;
-    color: #000000;
+    color: #1a1a1a;
 }
 
 .empty-state p {
     font-size: 1rem;
-    color: #666666;
+    color: #666;
 }
 
 /* List View */
@@ -682,23 +648,59 @@ function getDiscountPercent($original_price, $current_price) {
 .list-view .product-card {
     flex-direction: row;
     align-items: stretch;
-}
-
-.list-view .product-image-container {
-    width: 250px;
     height: auto;
-    flex-shrink: 0;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    overflow: hidden;
 }
 
-.list-view .product-content {
+.list-view .product-link {
+    display: flex;
+    flex-direction: row;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+}
+
+.list-view .product-image {
+    width: 300px;
+    height: 300px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+}
+
+.list-view .product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.list-view .product-info {
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
+    padding: 2rem;
+    margin: 0;
 }
 
-.list-view .product-price-section {
-    margin-bottom: 0;
+.list-view .product-price {
+    margin-bottom: 1rem;
+}
+
+.list-view .product-details {
+    margin-bottom: 0.5rem;
+}
+
+.list-view .product-description {
+    margin-bottom: 1.5rem;
 }
 
 /* Responsive Design */
@@ -737,13 +739,65 @@ function getDiscountPercent($original_price, $current_price) {
         text-align: center;
     }
     
+    /* Mobile List View */
     .list-view .product-card {
         flex-direction: column;
+        height: auto;
     }
     
-    .list-view .product-image-container {
+    .list-view .product-link {
+        flex-direction: column;
+        height: auto;
+    }
+    
+    .list-view .product-image {
         width: 100%;
-        height: 240px;
+        height: 250px;
+        flex-shrink: 0;
+    }
+    
+    .list-view .product-info {
+        padding: 1.5rem;
+        min-height: auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+    }
+    
+    .list-view .product-name {
+        font-size: 1.1rem;
+        margin-bottom: 0.8rem;
+    }
+    
+    .list-view .product-description {
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+        line-height: 1.5;
+    }
+    
+    .list-view .product-details {
+        margin-bottom: 1rem;
+    }
+    
+    .list-view .product-detail-item {
+        font-size: 0.8rem;
+        margin-bottom: 0.4rem;
+    }
+    
+    .list-view .product-price {
+        margin-bottom: 1rem;
+    }
+    
+    .list-view .current-price {
+        font-size: 1.3rem;
+    }
+    
+    .list-view .original-price {
+        font-size: 1rem;
+    }
+    
+    .list-view .product-sales {
+        font-size: 0.75rem;
     }
     
     .filter-form .btn-primary {
@@ -751,6 +805,320 @@ function getDiscountPercent($original_price, $current_price) {
         margin-left: auto;
         margin-right: auto;
         width: 100%;
+    }
+}
+.contact-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    backdrop-filter: blur(5px);
+}
+.contact-modal-content {
+    background-color: white;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0;
+    border-radius: 20px;
+    width: 95%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.contact-modal-header {
+    background: linear-gradient(135deg, #ff6b35, #ff8c42);
+    color: white;
+    padding: 1.5rem 2rem 1rem 2rem;
+    text-align: center;
+}
+.contact-modal-header h3 {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+.contact-modal-body {
+    padding: 1.5rem;
+    max-height: calc(90vh - 120px);
+    overflow-y: auto;
+}
+.contact-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.contact-info-block {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem;
+    background: linear-gradient(135deg, #fff5f2, #fff);
+    border: 1px solid #ffe4d6;
+    border-radius: 16px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.08);
+}
+.contact-info-block:hover {
+    background: linear-gradient(135deg, #ffe4d6, #fff5f2);
+    border-color: #ff6b35;
+    box-shadow: 0 8px 25px rgba(255, 107, 53, 0.15);
+    transform: translateY(-2px);
+}
+.contact-info-icon {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, #ff6b35, #ff8c42);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    box-shadow: 0 6px 20px rgba(255, 107, 53, 0.3);
+}
+.contact-info-content h4 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    font-family: 'Playfair Display', serif;
+    letter-spacing: 0.5px;
+}
+.contact-info-content p {
+    margin: 0;
+    color: #666;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    font-weight: 400;
+}
+.social-links {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+}
+.social-link-contact {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, #ff6b35, #ff8c42);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-decoration: none;
+    font-size: 1.4rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 20px rgba(255, 107, 53, 0.3);
+}
+.social-link-contact:hover {
+    box-shadow: 0 10px 25px rgba(255, 107, 53, 0.4);
+    color: white;
+    transform: translateY(-3px);
+}
+.social-link-contact.facebook:hover {
+    background: linear-gradient(135deg, #1877f2 0%, #0d6efd 100%);
+}
+.social-link-contact.instagram:hover {
+    background: linear-gradient(135deg, #e4405f 0%, #c13584 100%);
+}
+.social-link-contact.zalo:hover {
+    background: linear-gradient(135deg, #0068ff 0%, #0056cc 100%);
+}
+.close-contact-modal {
+    position: absolute;
+    top: 1rem;
+    right: 1.5rem;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 2rem;
+    cursor: pointer;
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    line-height: 1;
+}
+.close-contact-modal:hover {
+    background: rgba(255,255,255,0.1);
+    color: white;
+}
+@media (max-width: 768px) {
+    .contact-modal-content {
+        width: 95vw;
+        max-width: 340px;
+        max-height: 80vh;
+        border-radius: 12px;
+        padding: 0 !important;
+    }
+    .contact-modal-header {
+        padding: 1rem 1rem 0.7rem 1rem !important;
+    }
+    .contact-modal-header h3 {
+        font-size: 1.1rem !important;
+    }
+    .contact-modal-body {
+        padding: 1rem !important;
+    }
+    .contact-info-grid {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+    }
+    .contact-info-block {
+        padding: 0.7rem !important;
+        gap: 0.7rem !important;
+    }
+    .contact-info-icon {
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 1rem !important;
+    }
+    .contact-info-content h6, .contact-info-content h4 {
+        font-size: 1rem !important;
+    }
+    .contact-info-content p, .contact-info-content a {
+        font-size: 0.85rem !important;
+    }
+    .social-links-contact, .social-links {
+        gap: 0.5rem !important;
+        margin-top: 1rem !important;
+        padding-top: 1rem !important;
+    }
+    .social-link-contact {
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 1rem !important;
+    }
+    .close-btn, .close-contact-modal {
+        font-size: 1.3rem !important;
+        width: 32px !important;
+        height: 32px !important;
+    }
+}
+/* Thêm hoặc cập nhật các style sau để đồng bộ layout */
+.product-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #fff;
+    border-radius: 0;
+    overflow: hidden;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    border: 1px solid #f0f0f0;
+    transition: box-shadow 0.3s ease;
+    justify-content: flex-start;
+}
+.product-image {
+    width: 100%;
+    height: 260px;
+    min-height: 260px;
+    max-height: 260px;
+    background: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+}
+.product-info {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 2rem 1.5rem 1.5rem 1.5rem;
+    background: #fff;
+}
+.product-name {
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: #1a1a1a;
+    margin-bottom: 1.2rem;
+    line-height: 1.5;
+    letter-spacing: 0.2px;
+    font-family: 'Playfair Display', serif;
+}
+.product-description {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+    font-weight: 300;
+}
+.product-detail-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+    color: #666;
+    font-weight: 300;
+}
+.product-sales {
+    font-size: 0.75rem;
+    color: #666;
+    font-weight: 300;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+}
+.btn.btn-primary {
+    font-weight: 600;
+    text-align: center;
+    display: block;
+    width: 100%;
+    margin: 0 auto;
+    margin-top: auto;
+    border-radius: 0;
+    padding: 14px 0;
+    font-size: 1.1rem;
+    background: #222;
+    color: #fff;
+    border: 1.5px solid #222;
+    transition: all 0.2s;
+    justify-content: center;
+    align-items: center;
+}
+.btn.btn-primary:hover, .btn.btn-primary:focus {
+    background: #444;
+    color: #fff;
+    border-color: #444;
+}
+.btn-contact-center {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    font-weight: 600 !important;
+    text-align: center !important;
+    width: 100%;
+}
+@media (max-width: 768px) {
+    .product-image {
+        height: 180px;
+        min-height: 180px;
+        max-height: 180px;
+    }
+    .product-info {
+        padding: 1.2rem 0.7rem 1rem 0.7rem;
     }
 }
 </style>
@@ -882,7 +1250,7 @@ function getDiscountPercent($original_price, $current_price) {
                         </button>
                             
                             <?php if ($category_filter || $sale_filter || $featured_filter || $search || $price_min || $price_max): ?>
-                            <a href="index.php?page=products" class="btn btn-outline-secondary">
+                            <a href="/go/products" class="btn btn-outline-secondary">
                                 <i class="fas fa-times me-2"></i>Xóa bộ lọc
                             </a>
                             <?php endif; ?>
@@ -926,32 +1294,29 @@ function getDiscountPercent($original_price, $current_price) {
                 <?php else: ?>
                     <?php foreach($products as $product): ?>
                     <div class="col-md-6 col-lg-4 mb-4 product-item">
-                                        <div class="product-card">
-                                            <div class="product-image-container">
-                                                <img src="<?php echo getProductImages($pdo, $product['id']); ?>" 
-                                                     class="product-image" alt="<?php echo htmlspecialchars($product['name']); ?>">
-                                                
-                                                <div class="product-badge"><?php echo htmlspecialchars($product['category_name']); ?></div>
-                                                
-                                                <?php 
-                                                $discount_percent = getDiscountPercent($product['original_price'], $product['price']);
-                                                if($discount_percent > 0): 
-                                                ?>
-                                                <div class="discount-badge">-<?php echo $discount_percent; ?>%</div>
-                                                <?php endif; ?>
-                                                
-                                                <?php if($product['featured']): ?>
-                                                <div class="featured-badge">
-                                                    <i class="fas fa-star me-1"></i>Nổi bật
-                                                </div>
-                                <?php endif; ?>
-                            </div>
+                                        <div class="product-card" data-product-id="<?php echo $product['id']; ?>">
+                                            <div class="product-image">
+                                                <a href="/go/product?id=<?php echo $product['id']; ?>" class="product-link" style="display:block;">
+                                                    <img src="<?php echo getProductImages($pdo, $product['id']); ?>" 
+                                                         alt="<?php echo htmlspecialchars($product['name']); ?>">
+                                                    <?php 
+                                                    $discount_percent = getDiscountPercent($product['original_price'], $product['price']);
+                                                    if($discount_percent > 0): 
+                                                    ?>
+                                                    <div class="discount-badge">-<?php echo $discount_percent; ?>%</div>
+                                                    <?php endif; ?>
+                                                    <?php if($product['featured']): ?>
+                                                    <div class="featured-badge">
+                                                        <i class="fas fa-star me-1"></i>Nổi bật
+                                                    </div>
+                                    <?php endif; ?>
+                                </a>
+                                            </div>
                                             
-                                            <div class="product-content">
-                                                <div>
-                                                    <h5 class="product-title"><?php echo htmlspecialchars($product['name']); ?></h5>
+                                                <div class="product-info">
+                                                    <h5 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h5>
                                                     <p class="product-description">
-                                                        <?php echo htmlspecialchars(substr(strip_tags($product['description']), 0, 100)); ?>...
+                                                        <?php echo htmlspecialchars(substr(strip_tags($product['description']), 0, 100)); ?>
                                                     </p>
                                                     
                                                     <div class="product-details">
@@ -965,29 +1330,49 @@ function getDiscountPercent($original_price, $current_price) {
                                                         <?php if($product['color']): ?>
                                                         <div class="product-detail-item">
                                                             <i class="fas fa-palette"></i>
-                                                            <span><?php echo htmlspecialchars($product['color']); ?></span>
+                                                            <?php 
+                                                            $colorList = [];
+                                                            if (strpos($product['color'], '[') === 0) {
+                                                                $colorList = json_decode($product['color'], true) ?: [];
+                                                            } else {
+                                                                $colorList = [$product['color']];
+                                                            }
+                                                            $colorMap = [
+                                                                'Nâu tự nhiên' => '#8B4513',
+                                                                'Nâu đậm' => '#654321',
+                                                                'Nâu sáng' => '#D2691E',
+                                                                'Nâu' => '#8B4513',
+                                                                'Đen' => '#000000',
+                                                                'Trắng' => '#FFFFFF',
+                                                                'Xám' => '#808080',
+                                                                'Kem' => '#F5F5DC',
+                                                                'Vàng' => '#FFD700',
+                                                                'Đỏ' => '#FF0000',
+                                                                'Hồng' => '#FFC0CB',
+                                                                'Xanh lá' => '#228B22',
+                                                                'Xanh dương' => '#0000FF',
+                                                                'Tím' => '#800080',
+                                                                'Cam' => '#FFA500',
+                                                                'Khác' => 'linear-gradient(45deg, #ff0000, #00ff00, #0000ff)'
+                                                            ];
+                                                            ?>
+                                                            <?php foreach($colorList as $colorName): ?>
+                                                                <span style="display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:6px;vertical-align:middle;background:<?php echo isset($colorMap[$colorName]) ? $colorMap[$colorName] : '#808080'; ?>;border:1px solid #ddd;"></span>
+                                                            <?php endforeach; ?>
                                                         </div>
-                                <?php endif; ?>
-                                                    </div>
+                                                        <?php endif; ?>
                                                 </div>
                                                 
-                                                <div class="product-price-section">
                                                     <div class="product-price">
                                                         <span class="current-price"><?php echo formatPrice($product['price']); ?></span>
                                         <?php if($product['original_price'] > $product['price']): ?>
                                                         <span class="original-price"><?php echo formatPrice($product['original_price']); ?></span>
                                         <?php endif; ?>
                                     </div>
-                                                    <div class="product-action">
-                                    <a href="index.php?page=product&id=<?php echo $product['id']; ?>" 
-                                                           class="btn-detail">
-                                                            <i class="fas fa-eye"></i>
-                                                            Chi tiết
-                                                        </a>
-                                                    </div>
+                                                    <div class="product-sales">Đã bán <?php echo $product['sold_count'] ?? 0; ?></div>
+                                                    <button class="btn btn-primary btn-contact-center mt-2" onclick="showContactInfo()">Liên hệ ngay</button>
                                 </div>
-                            </div>
-                        </div>
+                                            </div>
                     </div>
                     <?php endforeach; ?>
                 <?php endif; ?>
@@ -1000,7 +1385,7 @@ function getDiscountPercent($original_price, $current_price) {
                                     <ul class="pagination">
                     <?php if($page > 1): ?>
                     <li class="page-item">
-                                            <a class="page-link" href="?page=products&p=<?php echo $page-1; ?>&category=<?php echo $category_filter; ?>&sale=<?php echo $sale_filter; ?>&featured=<?php echo $featured_filter; ?>&search=<?php echo urlencode($search); ?>&price_min=<?php echo $price_min; ?>&price_max=<?php echo $price_max; ?>&sort=<?php echo $sort; ?>">
+                                            <a class="page-link" href="/go/products?p=<?php echo $page-1; ?>&category=<?php echo $category_filter; ?>&sale=<?php echo $sale_filter; ?>&featured=<?php echo $featured_filter; ?>&search=<?php echo urlencode($search); ?>&price_min=<?php echo $price_min; ?>&price_max=<?php echo $price_max; ?>&sort=<?php echo $sort; ?>">
                             <i class="fas fa-chevron-left"></i>
                         </a>
                     </li>
@@ -1008,7 +1393,7 @@ function getDiscountPercent($original_price, $current_price) {
                     
                     <?php for($i = max(1, $page-2); $i <= min($total_pages, $page+2); $i++): ?>
                     <li class="page-item <?php echo $i == $page ? 'active' : ''; ?>">
-                                            <a class="page-link" href="?page=products&p=<?php echo $i; ?>&category=<?php echo $category_filter; ?>&sale=<?php echo $sale_filter; ?>&featured=<?php echo $featured_filter; ?>&search=<?php echo urlencode($search); ?>&price_min=<?php echo $price_min; ?>&price_max=<?php echo $price_max; ?>&sort=<?php echo $sort; ?>">
+                                            <a class="page-link" href="/go/products?p=<?php echo $i; ?>&category=<?php echo $category_filter; ?>&sale=<?php echo $sale_filter; ?>&featured=<?php echo $featured_filter; ?>&search=<?php echo urlencode($search); ?>&price_min=<?php echo $price_min; ?>&price_max=<?php echo $price_max; ?>&sort=<?php echo $sort; ?>">
                             <?php echo $i; ?>
                         </a>
                     </li>
@@ -1016,7 +1401,7 @@ function getDiscountPercent($original_price, $current_price) {
                     
                     <?php if($page < $total_pages): ?>
                     <li class="page-item">
-                                            <a class="page-link" href="?page=products&p=<?php echo $page+1; ?>&category=<?php echo $category_filter; ?>&sale=<?php echo $sale_filter; ?>&featured=<?php echo $featured_filter; ?>&search=<?php echo urlencode($search); ?>&price_min=<?php echo $price_min; ?>&price_max=<?php echo $price_max; ?>&sort=<?php echo $sort; ?>">
+                                            <a class="page-link" href="/go/products?p=<?php echo $page+1; ?>&category=<?php echo $category_filter; ?>&sale=<?php echo $sale_filter; ?>&featured=<?php echo $featured_filter; ?>&search=<?php echo urlencode($search); ?>&price_min=<?php echo $price_min; ?>&price_max=<?php echo $price_max; ?>&sort=<?php echo $sort; ?>">
                             <i class="fas fa-chevron-right"></i>
                         </a>
                     </li>
@@ -1057,4 +1442,80 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+function showContactInfo() {
+    const modal = document.createElement('div');
+    modal.className = 'contact-modal';
+    modal.innerHTML = `
+        <div class="contact-modal-content">
+            <div class="contact-modal-header">
+                <button class="close-contact-modal" onclick="closeContactModal()">&times;</button>
+                <h3 style="font-family: 'Playfair Display', serif; font-weight: 400; letter-spacing: 1px;">Thông tin liên hệ</h3>
+            </div>
+            <div class="contact-modal-body">
+                <div class="contact-info-grid">
+                    <div class="contact-info-block">
+                        <div class="contact-info-icon">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div class="contact-info-content">
+                            <h4>EMCwood Store</h4>
+                            <p>Công ty TNHH EMCwood<br>Chuyên cung cấp sản phẩm gỗ chất lượng cao</p>
+                        </div>
+                    </div>
+                    <div class="contact-info-block">
+                        <div class="contact-info-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="contact-info-content">
+                            <h4>Địa chỉ</h4>
+                            <p>123 Đường ABC, Quận XYZ<br>TP. Hồ Chí Minh, Việt Nam</p>
+                        </div>
+                    </div>
+                    <div class="contact-info-block">
+                        <div class="contact-info-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div class="contact-info-content">
+                            <h4>Điện thoại & Zalo</h4>
+                            <p>090-123-4567<br>Hỗ trợ 24/7</p>
+                        </div>
+                    </div>
+                    <div class="contact-info-block">
+                        <div class="contact-info-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="contact-info-content">
+                            <h4>Giờ làm việc</h4>
+                            <p>Thứ 2 - Thứ 7: 8:00 - 18:00<br>Chủ nhật: 9:00 - 16:00</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="social-links">
+                    <a href="https://facebook.com/emcwood" target="_blank" class="social-link-contact facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="https://instagram.com/emcwood" target="_blank" class="social-link-contact instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="https://zalo.me/0901234567" target="_blank" class="social-link-contact zalo">
+                        <i class="fab fa-facebook-messenger"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    modal.style.display = 'block';
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            closeContactModal();
+        }
+    });
+}
+function closeContactModal() {
+    const modal = document.querySelector('.contact-modal');
+    if (modal) {
+        modal.remove();
+    }
+}
 </script> 

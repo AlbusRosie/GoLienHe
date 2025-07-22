@@ -465,23 +465,13 @@ $categories = $categoryModel->getAll();
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="orders.php">
-                                <i class="fas fa-shopping-cart me-2"></i>Đơn hàng
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="users.php">
-                                <i class="fas fa-users me-2"></i>Người dùng
+                            <a class="nav-link" href="detail-categories.php">
+                                <i class="fas fa-list me-2"></i>Chi tiết danh mục
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="contacts.php">
                                 <i class="fas fa-envelope me-2"></i>Liên hệ
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="settings.php">
-                                <i class="fas fa-cog me-2"></i>Cài đặt
                             </a>
                         </li>
                         <li class="nav-item mt-3">

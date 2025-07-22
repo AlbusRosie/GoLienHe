@@ -1,12 +1,58 @@
 <?php
+// Tắt hiển thị lỗi để tránh lỗi JSON
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 session_start();
 require_once '../config/database.php';
 require_once '../config/config.php';
+require_once '../models/Category.php';
+require_once '../models/Product.php';
 
 // Kiểm tra đăng nhập admin
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     header('Location: login.php');
     exit;
+}
+
+$categoryModel = new Category($pdo);
+$productModel = new Product($pdo);
+
+// Xử lý xóa sản phẩm
+if (isset($_GET['delete_product']) && is_numeric($_GET['delete_product'])) {
+    $productModel->delete($_GET['delete_product']);
+    header('Location: index.php?success=product_deleted');
+    exit;
+}
+
+// Xử lý xóa danh mục
+if (isset($_GET['delete_category']) && is_numeric($_GET['delete_category'])) {
+    $categoryModel->delete($_GET['delete_category']);
+    header('Location: index.php?success=category_deleted');
+    exit;
+}
+
+// Xử lý thêm/sửa danh mục
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['action'])) {
+        switch ($_POST['action']) {
+            case 'add_category':
+                $categoryModel->create([
+                    'name' => $_POST['name'],
+                    'description' => $_POST['description'] ?? ''
+                ]);
+                header('Location: index.php?success=category_added');
+                exit;
+                
+            case 'edit_category':
+                $categoryModel->update($_POST['id'], [
+                    'name' => $_POST['name'],
+                    'description' => $_POST['description'] ?? ''
+                ]);
+                header('Location: index.php?success=category_updated');
+                exit;
+        }
+    }
 }
 
 // Lấy thống kê
@@ -16,23 +62,45 @@ $stats = [];
 $stmt = $pdo->query("SELECT COUNT(*) FROM products WHERE status = 'active'");
 $stats['total_products'] = $stmt->fetchColumn();
 
-// Tổng số đơn hàng
-$stmt = $pdo->query("SELECT COUNT(*) FROM orders");
-$stats['total_orders'] = $stmt->fetchColumn();
+// Tổng số danh mục
+$stmt = $pdo->query("SELECT COUNT(*) FROM categories");
+$stats['total_categories'] = $stmt->fetchColumn();
 
-// Tổng doanh thu
-$stmt = $pdo->query("SELECT SUM(total) FROM orders WHERE status = 'completed'");
-$stats['total_revenue'] = $stmt->fetchColumn() ?: 0;
+// Lấy danh sách danh mục
+$categories = $categoryModel->getAll(null); // Lấy tất cả danh mục, không lọc status
 
-// Số liên hệ mới (tạm thời set 0 vì chưa có bảng contacts)
-$stats['new_contacts'] = 0;
+// Phân trang sản phẩm
+$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+$limit = 10;
+$offset = ($page - 1) * $limit;
 
-// Đơn hàng gần đây
-$stmt = $pdo->query("SELECT o.*, u.name as user_name FROM orders o LEFT JOIN users u ON o.user_id = u.id ORDER BY o.created_at DESC LIMIT 5");
-$recent_orders = $stmt->fetchAll();
+// Phân trang danh mục
+$category_page = isset($_GET['category_page']) ? (int)$_GET['category_page'] : 1;
+$category_limit = 10;
+$category_offset = ($category_page - 1) * $category_limit;
 
-// Liên hệ gần đây (tạm thời để trống vì chưa có bảng contacts)
-$recent_contacts = [];
+$product_search = isset($_GET['product_search']) ? trim($_GET['product_search']) : '';
+$category_search = isset($_GET['category_search']) ? trim($_GET['category_search']) : '';
+
+// Lấy danh sách sản phẩm
+if ($product_search !== '') {
+    $products = $productModel->search($product_search, $limit, $offset);
+    $total_products = $productModel->countSearch($product_search);
+} else {
+    $products = $productModel->getAll(null, $limit, $offset);
+    $total_products = $productModel->count();
+}
+$total_pages = ceil($total_products / $limit);
+
+// Lấy danh sách danh mục
+if ($category_search !== '') {
+    $categories = $categoryModel->search($category_search, $category_limit, $category_offset);
+    $total_categories = $categoryModel->countSearch($category_search);
+} else {
+    $categories = $categoryModel->getAll(null, $category_limit, $category_offset);
+    $total_categories = $categoryModel->count();
+}
+$category_total_pages = ceil($total_categories / $category_limit);
 ?>
 
 <!DOCTYPE html>
@@ -175,25 +243,6 @@ $recent_contacts = [];
             border: 2px solid white;
         }
 
-
-
-        /* .stats-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-        .stats-card.products {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-        }
-        .stats-card.orders {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-        }
-        .stats-card.revenue {
-            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-        }
-        .stats-card.contacts {
-            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-        } */
-
         .dashboard-container {
             max-width: 1200px;
             margin: 0 auto;
@@ -221,7 +270,7 @@ $recent_contacts = [];
             transition: all 0.3s ease;
             position: relative;
             overflow: hidden;
-            height: 120px; /* Fixed height for consistency */
+            /* height: auto; */
         }
 
         .card:hover {
@@ -271,8 +320,12 @@ $recent_contacts = [];
             background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
         }
 
-        .stats-card.contacts {
+        .stats-card.categories {
             background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .stats-card.detail-categories {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
         }
 
         .stats-card::before {
@@ -556,6 +609,22 @@ $recent_contacts = [];
             transition: opacity 0.3s ease;
         }
 
+        .review-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 12px;
+            border: 2px solid #eee;
+        }
+        .review-card {
+            text-align: center;
+            padding: 32px 16px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+
 
 
 
@@ -582,48 +651,8 @@ $recent_contacts = [];
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="products.php">
-                                <i class="fas fa-box me-2"></i>Sản phẩm
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="categories.php">
-                                <i class="fas fa-tags me-2"></i>Danh mục
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="detail-categories.php">
-                                <i class="fas fa-list me-2"></i>Chi tiết danh mục
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="orders.php">
-                                <i class="fas fa-shopping-cart me-2"></i>Đơn hàng
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="users.php">
-                                <i class="fas fa-users me-2"></i>Người dùng
-                            </a>
-                        </li>
-                        <li class="nav-item">
                             <a class="nav-link" href="contacts.php">
                                 <i class="fas fa-envelope me-2"></i>Liên hệ
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="fake-payment-test.php">
-                                <i class="fas fa-flask me-2"></i>Test Thanh Toán
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="fake-payment-logs.php">
-                                <i class="fas fa-list-alt me-2"></i>Log Giao Dịch
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="settings.php">
-                                <i class="fas fa-cog me-2"></i>Cài đặt
                             </a>
                         </li>
                         <li class="nav-item mt-3">
@@ -655,33 +684,35 @@ $recent_contacts = [];
                 <div class="header-container">
                     <div class="left-section">
                         <div class="greeting">
-                            Hello Iniesta
+                            Hello Admin
                             <span class="wave-emoji">👋</span>
                         </div>
                         <div class="subtitle">
-                            Let's learn something new today!
+                            QUẢN LÝ HỆ THỐNG
                         </div>
                     </div>
-
-                    <div class="right-section">
-                        <div class="search-container">
-                            <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                            </svg>
-                            <input 
-                                type="text" 
-                                class="search-input" 
-                                placeholder="Search anything here..."
-                            >
+                    
+                    <?php if(isset($_GET['success'])): ?>
+                        <div class="alert alert-success alert-dismissible fade show position-absolute" style="top: 20px; right: 20px; z-index: 1000;" role="alert">
+                            <?php 
+                            switch($_GET['success']) {
+                                case 'product_deleted':
+                                    echo 'Đã xóa sản phẩm thành công!';
+                                    break;
+                                case 'category_deleted':
+                                    echo 'Đã xóa danh mục thành công!';
+                                    break;
+                                case 'category_added':
+                                    echo 'Đã thêm danh mục thành công!';
+                                    break;
+                                case 'category_updated':
+                                    echo 'Đã cập nhật danh mục thành công!';
+                                    break;
+                            }
+                            ?>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                         </div>
-
-                        <div style="position: relative;">
-                            <svg class="notification-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
-                            </svg>
-                            <div class="notification-dot"></div>
-                        </div>
-                    </div>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Stats Cards -->
@@ -708,60 +739,22 @@ $recent_contacts = [];
                             </div>
                         </div>
 
-                        <div class="stats-card-wrapper">
-                            <div class="card stats-card orders border-0 shadow-sm">
-                                <div class="card-body">
-                                    <div class="stats-content">
-                                        <div class="stats-text">
-                                            <div class="text-xs font-weight-bold text-white-50 text-uppercase mb-1">
-                                                Đơn hàng
-                                            </div>
-                                            <div class="h5 mb-0 font-weight-bold text-white">
-                                                <?php echo number_format($stats['total_orders']); ?>
-                                            </div>
-                                        </div>
-                                        <div class="stats-icon">
-                                            <i class="fas fa-shopping-cart fa-2x text-white-50"></i>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+
 
                         <div class="stats-card-wrapper">
-                            <div class="card stats-card revenue border-0 shadow-sm">
+                            <div class="card stats-card categories border-0 shadow-sm">
                                 <div class="card-body">
                                     <div class="stats-content">
                                         <div class="stats-text">
                                             <div class="text-xs font-weight-bold text-white-50 text-uppercase mb-1">
-                                                Doanh thu
+                                                Danh mục
                                             </div>
                                             <div class="h5 mb-0 font-weight-bold text-white">
-                                                <?php echo formatPrice($stats['total_revenue']); ?>
+                                                <?php echo number_format($stats['total_categories']); ?>
                                             </div>
                                         </div>
                                         <div class="stats-icon">
-                                            <i class="fas fa-dollar-sign fa-2x text-white-50"></i>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="stats-card-wrapper">
-                            <div class="card stats-card contacts border-0 shadow-sm">
-                                <div class="card-body">
-                                    <div class="stats-content">
-                                        <div class="stats-text">
-                                            <div class="text-xs font-weight-bold text-white-50 text-uppercase mb-1">
-                                                Liên hệ mới
-                                            </div>
-                                            <div class="h5 mb-0 font-weight-bold text-white">
-                                                <?php echo number_format($stats['new_contacts']); ?>
-                                            </div>
-                                        </div>
-                                        <div class="stats-icon">
-                                            <i class="fas fa-envelope fa-2x text-white-50"></i>
+                                            <i class="fas fa-folder fa-2x text-white-50"></i>
                                         </div>
                                     </div>
                                 </div>
@@ -769,315 +762,313 @@ $recent_contacts = [];
                         </div>
                     </div>
 
-                    <!-- Recent Orders & Contacts -->
-                    <div class="row">
-                        <div class="col-lg-8 mb-4">
+                    <!-- Tabs Navigation -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <ul class="nav nav-tabs" id="adminTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button" role="tab">
+                                        <i class="fas fa-box me-2"></i>Sản phẩm
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="categories-tab" data-bs-toggle="tab" data-bs-target="#categories" type="button" role="tab">
+                                        <i class="fas fa-folder me-2"></i>Danh mục
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content" id="adminTabsContent">
+                        <!-- Tab Sản phẩm -->
+                        <div class="tab-pane fade show active" id="products" role="tabpanel">
                             <div class="card shadow-sm">
-                                <div class="card-header">
+                                <div class="card-header d-flex justify-content-between align-items-center">
                                     <h5 class="mb-0">
-                                        <i class="fas fa-shopping-cart me-2"></i>Đơn hàng gần đây
+                                        <i class="fas fa-box me-2"></i>Danh sách sản phẩm
                                     </h5>
+                                    <a href="product-add.php" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-plus me-1"></i>Thêm sản phẩm
+                                    </a>
                                 </div>
                                 <div class="card-body">
-                                <p class="text-muted text-center">Chưa có đơn hàng nào</p>
-
-                                    <?php if(empty($recent_orders)): ?>
-                                    <p class="text-muted text-center">Chưa có đơn hàng nào</p>
+                                    <form class="mb-3" method="get" action="">
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" name="product_search" placeholder="Tìm kiếm sản phẩm..." value="<?php echo htmlspecialchars($product_search); ?>">
+                                            <button class="btn btn-outline-secondary" type="submit">Tìm</button>
+                                        </div>
+                                    </form>
+                                    <?php if(empty($products)): ?>
+                                        <p class="text-muted text-center">Chưa có sản phẩm nào</p>
+                                        <p class="text-muted text-center small">Debug: Tổng sản phẩm trong DB: <?php echo $total_products; ?></p>
                                     <?php else: ?>
-                                    <div class="table-responsive">
-                                        <table class="table table-hover">
-                                            <thead>
-                                                <tr>
-                                                    <th>Mã đơn</th>
-                                                    <th>Khách hàng</th>
-                                                    <th>Tổng tiền</th>
-                                                    <th>Trạng thái</th>
-                                                    <th>Ngày tạo</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <?php foreach($recent_orders as $order): ?>
-                                                <tr>
-                                                    <td>#<?php echo $order['id']; ?></td>
-                                                    <td><?php echo htmlspecialchars($order['guest_name'] ?: $order['user_name'] ?: 'Khách'); ?></td>
-                                                    <td><?php echo formatPrice($order['total']); ?></td>
-                                                    <td>
-                                                        <span class="badge bg-<?php echo getStatusColor($order['status']); ?>">
-                                                            <?php echo getStatusText($order['status']); ?>
-                                                        </span>
-                                                    </td>
-                                                    <td><?php echo date('d/m/Y H:i', strtotime($order['created_at'])); ?></td>
-                                                </tr>
-                                                <?php endforeach; ?>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <div class="text-center">
-                                        <a href="orders.php" class="btn btn-primary btn-sm">Xem tất cả</a>
-                                    </div>
+                                        <div class="table-responsive">
+                                            <table class="table table-hover">
+                                                <thead>
+                                                    <tr>
+                                                        <th>ID</th>
+                                                        <th>Hình ảnh</th>
+                                                        <th>Tên sản phẩm</th>
+                                                        <th>Danh mục</th>
+                                                        <th>Giá</th>
+                                                        <th>Trạng thái</th>
+                                                        <th>Thao tác</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <?php foreach($products as $product): ?>
+                                                    <tr>
+                                                        <td><?php echo $product['id']; ?></td>
+                                                        <td>
+                                                            <?php
+                                                            $image = $product['image_'];
+                                                            if (!$image && !empty($product['main_images'])) {
+                                                                $mainImages = json_decode($product['main_images'], true);
+                                                                if (is_array($mainImages) && count($mainImages) > 0) {
+                                                                    // Nếu phần tử đầu là chuỗi, mới lấy
+                                                                    if (is_string($mainImages[0])) {
+                                                                        $image = $mainImages[0];
+                                                                    }
+                                                                    // Nếu là mảng, bỏ qua hoặc lấy trường 'url' nếu có
+                                                                    elseif (is_array($mainImages[0]) && isset($mainImages[0]['url'])) {
+                                                                        $image = $mainImages[0]['url'];
+                                                                    }
+                                                                }
+                                                            }
+                                                            if (!$image) {
+                                                                // Lấy ảnh đầu tiên kiểu 'main' từ bảng product_images
+                                                                $stmtImg = $pdo->prepare("SELECT image_path FROM product_images WHERE product_id = ? AND image_type = 'main' ORDER BY sort_order ASC, id ASC LIMIT 1");
+                                                                $stmtImg->execute([$product['id']]);
+                                                                $imgRow = $stmtImg->fetch();
+                                                                if ($imgRow && !empty($imgRow['image_path'])) {
+                                                                    $image = $imgRow['image_path'];
+                                                                }
+                                                            }
+                                                            if ($image) {
+                                                                if (strpos($image, '/') !== 0) {
+                                                                    $image = '/go/' . ltrim($image, '/');
+                                                                }
+                                                            }
+                                                            if ($image) {
+                                                            ?>
+                                                                <img src="<?php echo htmlspecialchars($image); ?>" 
+                                                                     alt="<?php echo htmlspecialchars($product['name']); ?>" 
+                                                                     style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+                                                            <?php } else { ?>
+                                                                <div style="width: 50px; height: 50px; background: #f8f9fa; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                                                                    <i class="fas fa-image text-muted"></i>
+                                                                </div>
+                                                            <?php } ?>
+                                                        </td>
+                                                        <td><?php echo htmlspecialchars($product['name']); ?></td>
+                                                        <td><?php echo htmlspecialchars($product['category_name'] ?? $product['category_id'] ?? 'N/A'); ?></td>
+                                                        <td><?php echo number_format($product['price']); ?>₫</td>
+                                                        <td>
+                                                            <span class="badge <?php echo $product['status'] == 'active' ? 'bg-success' : 'bg-secondary'; ?>">
+                                                                <?php echo $product['status'] == 'active' ? 'Hoạt động' : 'Ẩn'; ?>
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <a href="product-edit.php?id=<?php echo $product['id']; ?>" class="btn btn-sm btn-outline-primary me-1">
+                                                                <i class="fas fa-edit"></i>
+                                                            </a>
+                                                            <a href="?delete_product=<?php echo $product['id']; ?>" 
+                                                               class="btn btn-sm btn-outline-danger"
+                                                               onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">
+                                                                <i class="fas fa-trash"></i>
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                    <?php endforeach; ?>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        
+                                        <!-- Phân trang -->
+                                        <?php if($total_pages > 1): ?>
+                                        <nav aria-label="Phân trang sản phẩm" class="mt-4">
+                                            <ul class="pagination justify-content-center">
+                                                <?php if($page > 1): ?>
+                                                    <li class="page-item">
+                                                        <a class="page-link" href="?page=<?php echo $page - 1; ?>&product_search=<?php echo htmlspecialchars($product_search); ?>">Trước</a>
+                                                    </li>
+                                                <?php endif; ?>
+                                                
+                                                <?php for($i = max(1, $page - 2); $i <= min($total_pages, $page + 2); $i++): ?>
+                                                    <li class="page-item <?php echo $i == $page ? 'active' : ''; ?>">
+                                                        <a class="page-link" href="?page=<?php echo $i; ?>&product_search=<?php echo htmlspecialchars($product_search); ?>"><?php echo $i; ?></a>
+                                                    </li>
+                                                <?php endfor; ?>
+                                                
+                                                <?php if($page < $total_pages): ?>
+                                                    <li class="page-item">
+                                                        <a class="page-link" href="?page=<?php echo $page + 1; ?>&product_search=<?php echo htmlspecialchars($product_search); ?>">Sau</a>
+                                                    </li>
+                                                <?php endif; ?>
+                                            </ul>
+                                        </nav>
+                                        <?php endif; ?>
                                     <?php endif; ?>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="col-lg-4 mb-4">
+                        <!-- Tab Danh mục -->
+                        <div class="tab-pane fade" id="categories" role="tabpanel">
                             <div class="card shadow-sm">
-                                <div class="card-header">
+                                <div class="card-header d-flex justify-content-between align-items-center">
                                     <h5 class="mb-0">
-                                        <i class="fas fa-envelope me-2"></i>Liên hệ gần đây
+                                        <i class="fas fa-folder me-2"></i>Danh sách danh mục
                                     </h5>
+                                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                                        <i class="fas fa-plus me-1"></i>Thêm danh mục
+                                    </button>
                                 </div>
                                 <div class="card-body">
-                                    <div class="d-flex align-items-start mb-3 contact-item">
-                                        <div class="flex-shrink-0">
-                                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
-                                                <i class="fas fa-user"></i>
-                                            </div>
+                                    <form class="mb-3" method="get" action="" id="categorySearchForm">
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" name="category_search" placeholder="Tìm kiếm danh mục..." value="<?php echo htmlspecialchars($category_search); ?>">
+                                            <button class="btn btn-outline-secondary" type="submit">Tìm</button>
                                         </div>
-                                        <div class="flex-grow-1 ms-3">
-                                            <h6 class="mb-1">Phạm Thị D</h6>
-                                            <p class="text-muted small mb-1">Hỏi về sản phẩm</p>
-                                            <small class="text-muted">17/07/2025 15:20</small>
+                                    </form>
+                                    <?php if(empty($categories)): ?>
+                                        <p class="text-muted text-center">Chưa có danh mục nào</p>
+                                    <?php else: ?>
+                                        <div class="table-responsive">
+                                            <table class="table table-hover">
+                                                <thead>
+                                                    <tr>
+                                                        <th>ID</th>
+                                                        <th>Tên danh mục</th>
+                                                        <th>Mô tả</th>
+                                                        <th>Thao tác</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <?php foreach($categories as $category): ?>
+                                                    <tr>
+                                                        <td><?php echo $category['id']; ?></td>
+                                                        <td><?php echo htmlspecialchars($category['name']); ?></td>
+                                                        <td><?php echo htmlspecialchars($category['description'] ?? ''); ?></td>
+                                                        <td>
+                                                            <button type="button" class="btn btn-sm btn-outline-primary me-1" 
+                                                                    onclick="editCategory(<?php echo $category['id']; ?>, '<?php echo htmlspecialchars($category['name']); ?>', '<?php echo htmlspecialchars($category['description'] ?? ''); ?>')">
+                                                                <i class="fas fa-edit"></i>
+                                                            </button>
+                                                            <a href="?delete_category=<?php echo $category['id']; ?>" 
+                                                               class="btn btn-sm btn-outline-danger"
+                                                               onclick="return confirm('Bạn có chắc muốn xóa danh mục này?')">
+                                                                <i class="fas fa-trash"></i>
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                    <?php endforeach; ?>
+                                                </tbody>
+                                            </table>
                                         </div>
-                                    </div>
-                                    
-                                    <div class="d-flex align-items-start mb-3 contact-item">
-                                        <div class="flex-shrink-0">
-                                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
-                                                <i class="fas fa-user"></i>
-                                            </div>
-                                        </div>
-                                        <div class="flex-grow-1 ms-3">
-                                            <h6 class="mb-1">Hoàng Văn E</h6>
-                                            <p class="text-muted small mb-1">Góp ý dịch vụ</p>
-                                            <small class="text-muted">17/07/2025 12:30</small>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="text-center">
-                                        <a href="#" class="btn btn-primary btn-sm">Xem tất cả</a>
-                                    </div>
-                                </div>
+                                    <!-- Phân trang Danh mục -->
+                                    <?php if($category_total_pages > 1): ?>
+                                    <nav aria-label="Phân trang danh mục" class="mt-4">
+                                        <ul class="pagination justify-content-center">
+                                            <?php if($category_page > 1): ?>
+                                                <li class="page-item">
+                                                    <a class="page-link" href="?category_page=<?php echo $category_page - 1; ?>&category_search=<?php echo htmlspecialchars($category_search); ?>#categories">Trước</a>
+                                                </li>
+                                            <?php endif; ?>
+                                            <?php for($i = max(1, $category_page - 2); $i <= min($category_total_pages, $category_page + 2); $i++): ?>
+                                                <li class="page-item <?php echo $i == $category_page ? 'active' : ''; ?>">
+                                                    <a class="page-link" href="?category_page=<?php echo $i; ?>&category_search=<?php echo htmlspecialchars($category_search); ?>#categories"><?php echo $i; ?></a>
+                                                </li>
+                                            <?php endfor; ?>
+                                            <?php if($category_page < $category_total_pages): ?>
+                                                <li class="page-item">
+                                                    <a class="page-link" href="?category_page=<?php echo $category_page + 1; ?>&category_search=<?php echo htmlspecialchars($category_search); ?>#categories">Sau</a>
+                                                </li>
+                                            <?php endif; ?>
+                                        </ul>
+                                    </nav>
+                                    <?php endif; ?>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="max-w-5xl w-full bg-white rounded-xl shadow-md p-6 grid grid-cols-1 md:grid-cols-2 gap-8 font-sans text-gray-900">
-    
-                    <!-- Hours Spent -->
-                    <section aria-label="Hours spent chart" class="flex flex-col gap-4">
-                    <h2 class="text-lg font-semibold">Hours Spent</h2>
-                    <div class="flex items-center justify-between text-xs text-gray-500 select-none mb-3">
-                        <div class="flex items-center space-x-6">
-                        <div class="flex items-center">
-                            <span class="legend-dot" style="background:#fdecbf;"></span>
-                            <span>Study</span>
-                        </div>
-                        <div class="flex items-center">
-                            <span class="legend-dot" style="background:#f97316;"></span>
-                            <span>Exams</span>
-                        </div>
-                        </div>
-                        <select aria-label="Select duration" class="text-xs border border-gray-300 rounded-md py-1 px-2 cursor-pointer focus:outline-none focus:ring-1 focus:ring-orange-400">
-                        <option>Monthly</option>
-                        <option>Weekly</option>
-                        <option>Yearly</option>
-                        </select>
-                    </div>
 
-                    <!-- Vertical Y axis labels -->
-                    <div class="relative pt-3">
-                        <div class="absolute left-0 top-0 h-full flex flex-col justify-between text-gray-400 text-xs font-mono select-none" style="height:150px;">
-                        <span>80 Hr</span>
-                        <span>60 Hr</span>
-                        <span>40 Hr</span>
-                        <span>20 Hr</span>
-                        <span>0 Hr</span>
-                        </div>
-                        <!-- Bar Chart -->
-                        <div class="ml-14 flex justify-between items-end h-[150px] gap-6">
-                        <!-- Each bar group -->
-                        <div class="bar-group relative flex flex-col items-center gap-1">
-                            <div class="relative w-8 flex flex-col justify-end rounded-md overflow-visible">
-                            <div class="bar bg-orange-500 rounded-b-md" style="height:32px;" aria-label="Jan Exams 32 Hours"></div>
-                            <div class="bar bg-yellow-200 rounded-t-md" style="height:55px;" aria-label="Jan Study 55 Hours"></div>
-                            </div>
-                            <div class="tooltip">55 Hr<br>32 Hr</div>
-                            <div class="text-xs text-gray-700 select-none">Jan</div>
-                        </div>
-                        <div class="bar-group relative flex flex-col items-center gap-1">
-                            <div class="relative w-8 flex flex-col justify-end rounded-md overflow-visible">
-                            <div class="bar bg-orange-500 rounded-b-md" style="height:12px;" aria-label="Feb Exams 12 Hours"></div>
-                            <div class="bar bg-yellow-200 rounded-t-md" style="height:35px;" aria-label="Feb Study 35 Hours"></div>
-                            </div>
-                            <div class="tooltip">35 Hr<br>12 Hr</div>
-                            <div class="text-xs text-gray-700 select-none">Feb</div>
-                        </div>
-                        <div class="bar-group relative flex flex-col items-center gap-1">
-                            <div class="relative w-8 flex flex-col justify-end rounded-md overflow-visible">
-                            <div class="bar bg-orange-500 rounded-b-md" style="height:64px;" aria-label="Mar Exams 64 Hours"></div>
-                            <div class="bar bg-yellow-200 rounded-t-md" style="height:22px;" aria-label="Mar Study 22 Hours"></div>
-                            </div>
-                            <div class="tooltip">22 Hr<br>64 Hr</div>
-                            <div class="text-xs text-gray-700 select-none">Mar</div>
-                        </div>
-                        <div class="bar-group relative flex flex-col items-center gap-1">
-                            <div class="relative w-8 flex flex-col justify-end rounded-md overflow-visible">
-                            <div class="bar bg-orange-500 rounded-b-md" style="height:28px;" aria-label="Apr Exams 28 Hours"></div>
-                            <div class="bar bg-yellow-200 rounded-t-md" style="height:55px;" aria-label="Apr Study 55 Hours"></div>
-                            </div>
-                            <div class="tooltip">55 Hr<br>28 Hr</div>
-                            <div class="text-xs text-gray-700 select-none">Apr</div>
-                        </div>
-                        <div class="bar-group relative flex flex-col items-center gap-1">
-                            <div class="relative w-8 flex flex-col justify-end rounded-md overflow-visible">
-                            <div class="bar bg-orange-500 rounded-b-md" style="height:14px;" aria-label="May Exams 14 Hours"></div>
-                            <div class="bar bg-yellow-200 rounded-t-md" style="height:11px;" aria-label="May Study 11 Hours"></div>
-                            </div>
-                            <div class="tooltip">11 Hr<br>14 Hr</div>
-                            <div class="text-xs text-gray-700 select-none">May</div>
-                        </div>
-                        </div>
-                    </div>
-                    </section>
-
-                    <!-- Performance -->
-                    <section aria-label="Performance widget" class="flex flex-col gap-4">
-                    <h2 class="text-lg font-semibold">Performance</h2>
-                    <div class="flex items-center justify-between text-xs text-gray-500 select-none mb-3">
-                        <div class="flex items-center">
-                        <span class="legend-dot" style="background:#2dd4bf;"></span>
-                        <span>Point Progress</span>
-                        </div>
-                        <select aria-label="Select duration" class="text-xs border border-gray-300 rounded-md py-1 px-2 cursor-pointer focus:outline-none focus:ring-1 focus:ring-teal-400">
-                        <option>Monthly</option>
-                        <option>Weekly</option>
-                        <option>Yearly</option>
-                        </select>
-                    </div>
-                    <div class="relative w-full max-w-sm mx-auto p-6 bg-white rounded-lg shadow-inner shadow-gray-200">
-                        <canvas id="gaugeCanvas" width="280" height="160" aria-label="Performance gauge showing point progress"></canvas>
-                        <div class="text-center mt-6 select-none">
-                        <p class="text-sm text-gray-500">Your Point:</p>
-                        <p class="text-2xl font-semibold text-gray-900">8.966</p>
-                        <p class="text-xs text-teal-500 underline cursor-pointer mt-1">5th in Leaderboard</p>
-                        </div>
-                    </div>
-                    </section>
-                </div>
-
-
-                
             </main>
+        </div>
+    </div>
+
+    <!-- Modal Thêm/Sửa Danh mục -->
+    <div class="modal fade" id="addCategoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="categoryModalTitle">Thêm danh mục</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="categoryForm" method="POST">
+                    <div class="modal-body">
+                        <input type="hidden" name="action" id="categoryAction" value="add_category">
+                        <input type="hidden" name="id" id="categoryId">
+                        <div class="mb-3">
+                            <label for="categoryName" class="form-label">Tên danh mục</label>
+                            <input type="text" class="form-control" id="categoryName" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="categoryDescription" class="form-label">Mô tả</label>
+                            <textarea class="form-control" id="categoryDescription" name="description" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-primary">Lưu</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Custom JS -->
-    <script src="../assets/js/main.js"></script>
-    <script>
-    // Draw gauge on canvas
-    const canvas = document.getElementById('gaugeCanvas');
-    const ctx = canvas.getContext('2d');
-    const width = canvas.width;
-    const height = canvas.height;
-    const centerX = width / 2;
-    const centerY = height * 1.1;
-    const radius = 110;
 
-    // Clear canvas
-    ctx.clearRect(0, 0, width, height);
-
-    // Color arcs: teal for progress, light gray for remainder
-    const startAngle = Math.PI; // 180 deg (left)
-    const endAngle = 0;         // 0 deg (right)
-    const progressPercent = 0.68; // 68% progress of arc
     
-    // Draw background arc (light)
-    ctx.beginPath();
-    ctx.lineWidth = 12;
-    ctx.strokeStyle = '#fbe8db'; // light beige
-    ctx.lineCap = 'round';
-    ctx.arc(centerX, centerY, radius, startAngle, endAngle, false);
-    ctx.stroke();
-
-    // Draw progress arc (teal)
-    ctx.beginPath();
-    ctx.lineWidth = 12;
-    ctx.strokeStyle = '#2dd4bf'; // teal
-    ctx.lineCap = 'round';
-    ctx.arc(centerX, centerY, radius, startAngle, startAngle + (endAngle - startAngle)*progressPercent, false);
-    ctx.stroke();
-
-    // Draw needle pivot circle
-    ctx.beginPath();
-    ctx.fillStyle = '#f97316'; // orange
-    ctx.shadowColor = 'rgba(0,0,0,0.15)';
-    ctx.shadowBlur = 6;
-    ctx.arc(centerX, centerY, 10, 0, 2 * Math.PI, false);
-    ctx.fill();
-
-    // Draw needle pointing at ~68% of arc
-    const needleValue = progressPercent;
-    const needleAngle = startAngle + (endAngle - startAngle)*needleValue;
-    const needleLength = radius - 20;
-    const needleX = centerX + needleLength * Math.cos(needleAngle);
-    const needleY = centerY + needleLength * Math.sin(needleAngle);
-    ctx.beginPath();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#f97316'; // orange
-    ctx.moveTo(centerX, centerY);
-    ctx.lineTo(needleX, needleY);
-    ctx.stroke();
-
-    // Draw tick marks
-    const ticks = 10;
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#e5e7eb'; // gray-200
-    for (let i = 0; i <= ticks; i++) {
-      const tickAngle = startAngle + (endAngle - startAngle) * (i / ticks);
-      const innerRadius = radius - 8;
-      const outerRadius = radius + 4;
-      const x1 = centerX + innerRadius * Math.cos(tickAngle);
-      const y1 = centerY + innerRadius * Math.sin(tickAngle);
-      const x2 = centerX + outerRadius * Math.cos(tickAngle);
-      const y2 = centerY + outerRadius * Math.sin(tickAngle);
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
+    <script>
+    // Hàm sửa danh mục
+    function editCategory(id, name, description) {
+        document.getElementById('categoryModalTitle').textContent = 'Sửa danh mục';
+        document.getElementById('categoryAction').value = 'edit_category';
+        document.getElementById('categoryId').value = id;
+        document.getElementById('categoryName').value = name;
+        document.getElementById('categoryDescription').value = description;
+        new bootstrap.Modal(document.getElementById('addCategoryModal')).show();
     }
-  </script>
+    // Reset form khi đóng modal
+    if (document.getElementById('addCategoryModal')) {
+        document.getElementById('addCategoryModal').addEventListener('hidden.bs.modal', function () {
+            document.getElementById('categoryModalTitle').textContent = 'Thêm danh mục';
+            document.getElementById('categoryAction').value = 'add_category';
+            document.getElementById('categoryForm').reset();
+        });
+    }
+
+    document.getElementById('categorySearchForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const params = new URLSearchParams(new FormData(this)).toString();
+        window.location = '?' + params + '#categories';
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.location.hash) {
+            var tabTrigger = document.querySelector('button[data-bs-target="' + window.location.hash + '"]');
+            if (tabTrigger) {
+                var tab = new bootstrap.Tab(tabTrigger);
+                tab.show();
+            }
+        }
+    });
+    </script>
 
 </body>
-</html>
-
-<?php
-function getStatusColor($status) {
-    return match($status) {
-        'pending' => 'warning',
-        'preparing' => 'info',
-        'ready' => 'primary',
-        'served' => 'success',
-        'completed' => 'success',
-        'cancelled' => 'danger',
-        default => 'secondary'
-    };
-}
-
-function getStatusText($status) {
-    return match($status) {
-        'pending' => 'Chờ xác nhận',
-        'preparing' => 'Đang chuẩn bị',
-        'ready' => 'Sẵn sàng',
-        'served' => 'Đã phục vụ',
-        'completed' => 'Hoàn thành',
-        'cancelled' => 'Đã hủy',
-        default => 'Không xác định'
-    };
-}
-
-
-?> 
+</html> 

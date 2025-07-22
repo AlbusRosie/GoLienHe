@@ -64,7 +64,7 @@ if (isset($_REQUEST["btn_lienhe"])) {
                     icon: "success",
                     confirmButtonText: "OK"
                 }).then(() => {
-                    window.location.href = "index.php?page=contact";
+                    window.location.href = "/contact";
                 });
                 </script>
                 ';
@@ -114,7 +114,7 @@ if (isset($_REQUEST["btn_lienhe"])) {
 .contact-hero-content {
     position: relative;
     z-index: 2;
-    padding: 4rem 0;
+    padding: 0 0;
 }
 
 .contact-badge {

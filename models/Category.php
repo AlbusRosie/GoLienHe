@@ -169,11 +169,87 @@ class Category {
     }
     
     // Tìm kiếm danh mục
-    public function search($keyword) {
-        $sql = "SELECT * FROM categories WHERE name LIKE ? AND status = 'active' ORDER BY name";
+    public function search($keyword, $limit = 10, $offset = 0) {
+        $sql = "SELECT * FROM categories WHERE 1";
+        $params = [];
+        if ($keyword !== '') {
+            if (is_numeric($keyword)) {
+                $sql .= " AND (id = ? OR name LIKE ?)";
+                $params[] = (int)$keyword;
+                $params[] = "%$keyword%";
+            } else {
+                $sql .= " AND (name LIKE ?)";
+                $params[] = "%$keyword%";
+            }
+        }
+        $sql .= " ORDER BY id DESC LIMIT " . (int)$limit . " OFFSET " . (int)$offset;
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute(["%$keyword%"]);
+        $stmt->execute($params);
         return $stmt->fetchAll();
+    }
+
+    public function countSearch($keyword) {
+        $sql = "SELECT COUNT(*) FROM categories WHERE 1";
+        $params = [];
+        if ($keyword !== '') {
+            if (is_numeric($keyword)) {
+                $sql .= " AND (id = ? OR name LIKE ?)";
+                $params[] = (int)$keyword;
+                $params[] = "%$keyword%";
+            } else {
+                $sql .= " AND (name LIKE ?)";
+                $params[] = "%$keyword%";
+            }
+        }
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchColumn();
+    }
+
+    // Tìm kiếm chi tiết danh mục
+    public function searchDetails($keyword, $limit = 10, $offset = 0) {
+        $sql = "SELECT d.*, c.name as category_name, c.id as category_id FROM detail_categories d LEFT JOIN categories c ON d.id_categories = c.id WHERE 1";
+        $params = [];
+        if ($keyword !== '') {
+            if (is_numeric($keyword)) {
+                $sql .= " AND (d.id = ? OR d.name LIKE ? OR d.description LIKE ? OR c.name LIKE ?)";
+                $params[] = (int)$keyword;
+                $params[] = "%$keyword%";
+                $params[] = "%$keyword%";
+                $params[] = "%$keyword%";
+            } else {
+                $sql .= " AND (d.name LIKE ? OR d.description LIKE ? OR c.name LIKE ?)";
+                $params[] = "%$keyword%";
+                $params[] = "%$keyword%";
+                $params[] = "%$keyword%";
+            }
+        }
+        $sql .= " ORDER BY d.id DESC LIMIT " . (int)$limit . " OFFSET " . (int)$offset;
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    public function countSearchDetails($keyword) {
+        $sql = "SELECT COUNT(*) FROM detail_categories d LEFT JOIN categories c ON d.id_categories = c.id WHERE 1";
+        $params = [];
+        if ($keyword !== '') {
+            if (is_numeric($keyword)) {
+                $sql .= " AND (d.id = ? OR d.name LIKE ? OR d.description LIKE ? OR c.name LIKE ?)";
+                $params[] = (int)$keyword;
+                $params[] = "%$keyword%";
+                $params[] = "%$keyword%";
+                $params[] = "%$keyword%";
+            } else {
+                $sql .= " AND (d.name LIKE ? OR d.description LIKE ? OR c.name LIKE ?)";
+                $params[] = "%$keyword%";
+                $params[] = "%$keyword%";
+                $params[] = "%$keyword%";
+            }
+        }
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchColumn();
     }
     
     // Lấy danh mục phổ biến (có nhiều sản phẩm)
@@ -231,6 +307,28 @@ class Category {
     public function deleteDetailCategory($detail_id) {
         $stmt = $this->pdo->prepare("DELETE FROM detail_categories WHERE id = ?");
         return $stmt->execute([$detail_id]);
+    }
+
+    // Đếm tổng số danh mục
+    public function count() {
+        $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM categories");
+        $stmt->execute();
+        return $stmt->fetchColumn();
+    }
+
+    // Đếm tổng số chi tiết danh mục
+    public function countDetails() {
+        $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM detail_categories");
+        $stmt->execute();
+        return $stmt->fetchColumn();
+    }
+
+    // Lấy tất cả chi tiết danh mục có phân trang
+    public function getAllDetails($limit = 10, $offset = 0) {
+        $sql = "SELECT d.*, c.name as category_name, c.id as category_id FROM detail_categories d LEFT JOIN categories c ON d.id_categories = c.id ORDER BY d.id DESC LIMIT " . (int)$limit . " OFFSET " . (int)$offset;
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll();
     }
 }
 ?> 

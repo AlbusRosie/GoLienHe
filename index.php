@@ -39,7 +39,7 @@ if ($currentRoute['is_api']) {
     $content = ob_get_clean();
     
     // Include template với content
-    include 'templates/main.php';
+    include __DIR__ . '/templates/main.php';
 }
 
 // Flush output buffer

@@ -196,6 +196,8 @@ unset($product);
     transition: box-shadow 0.3s ease;
     height: 100%;
     border: 1px solid #f0f0f0;
+    display: flex;
+    flex-direction: column;
 }
 
 /* Store Feature Cards */
@@ -345,6 +347,9 @@ unset($product);
 
 .product-info {
     padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
 }
 
 .product-name {
@@ -382,6 +387,22 @@ unset($product);
     font-weight: 300;
     letter-spacing: 1px;
     text-transform: uppercase;
+    margin-bottom: 1rem;
+}
+
+/* Đảm bảo nút Liên hệ ngay được căn chỉnh đúng */
+.product-info .btn {
+    margin-top: auto;
+    margin-bottom: 0;
+    border-radius: 0;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+}
+
+.product-info .btn:hover {
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
 }
 
 /* Service Cards */
@@ -500,6 +521,15 @@ unset($product);
     border: 2px solid #1a1a1a;
 }
 
+.review-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin: 0 auto 2rem;
+    border: 2px solid #1a1a1a;
+}
+
 .reviewer-name {
     font-size: 1.3rem;
     font-weight: 400;
@@ -552,7 +582,326 @@ unset($product);
         padding: 2.5rem 2rem;
     }
 }
+
+/* Contact Modal Styles */
+.contact-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    backdrop-filter: blur(5px);
+}
+
+.contact-modal-content {
+    background-color: white;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0;
+    border-radius: 20px;
+    width: 95%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.contact-modal-header {
+    background: linear-gradient(135deg, #ff6b35, #ff8c42);
+    color: white;
+    padding: 1.5rem 2rem 1rem 2rem;
+    border-radius: 20px 20px 0 0;
+    text-align: center;
+}
+
+.contact-modal-header h3 {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+.contact-modal-body {
+    padding: 1.5rem;
+    max-height: calc(90vh - 120px);
+    overflow-y: auto;
+}
+
+.contact-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.contact-info-block {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem;
+    background: linear-gradient(135deg, #fff5f2, #fff);
+    border: 1px solid #ffe4d6;
+    border-radius: 16px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.08);
+}
+
+.contact-info-block:hover {
+    background: linear-gradient(135deg, #ffe4d6, #fff5f2);
+    border-color: #ff6b35;
+    box-shadow: 0 8px 25px rgba(255, 107, 53, 0.15);
+    transform: translateY(-2px);
+}
+
+.contact-info-icon {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, #ff6b35, #ff8c42);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    box-shadow: 0 6px 20px rgba(255, 107, 53, 0.3);
+}
+
+.contact-info-content h4 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    font-family: 'Playfair Display', serif;
+    letter-spacing: 0.5px;
+}
+
+.contact-info-content p {
+    margin: 0;
+    color: #666;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    font-weight: 400;
+}
+
+.social-links {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.social-link-contact {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, #ff6b35, #ff8c42);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-decoration: none;
+    font-size: 1.4rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 20px rgba(255, 107, 53, 0.3);
+}
+
+.social-link-contact:hover {
+    box-shadow: 0 10px 25px rgba(255, 107, 53, 0.4);
+    color: white;
+    transform: translateY(-3px);
+}
+
+.social-link-contact.facebook:hover {
+    background: linear-gradient(135deg, #1877f2 0%, #0d6efd 100%);
+}
+
+.social-link-contact.instagram:hover {
+    background: linear-gradient(135deg, #e4405f 0%, #c13584 100%);
+}
+
+.social-link-contact.zalo:hover {
+    background: linear-gradient(135deg, #0068ff 0%, #0056cc 100%);
+}
+
+.close-contact-modal {
+    position: absolute;
+    top: 1rem;
+    right: 1.5rem;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 2rem;
+    cursor: pointer;
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    line-height: 1;
+}
+
+.close-contact-modal:hover {
+    background: rgba(255,255,255,0.1);
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .contact-modal-content {
+        width: 95vw;
+        max-width: 340px;
+        max-height: 80vh;
+        border-radius: 12px;
+        padding: 0 !important;
+    }
+    .contact-modal-header {
+        padding: 1rem 1rem 0.7rem 1rem !important;
+    }
+    .contact-modal-header h3 {
+        font-size: 1.1rem !important;
+    }
+    .contact-modal-body {
+        padding: 1rem !important;
+    }
+    .contact-info-grid {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+    }
+    .contact-info-block {
+        padding: 0.7rem !important;
+        gap: 0.7rem !important;
+    }
+    .contact-info-icon {
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 1rem !important;
+    }
+    .contact-info-content h6, .contact-info-content h4 {
+        font-size: 1rem !important;
+    }
+    .contact-info-content p, .contact-info-content a {
+        font-size: 0.85rem !important;
+    }
+    .social-links-contact, .social-links {
+        gap: 0.5rem !important;
+        margin-top: 1rem !important;
+        padding-top: 1rem !important;
+    }
+    .social-link-contact {
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 1rem !important;
+    }
+    .close-btn, .close-contact-modal {
+        font-size: 1.3rem !important;
+        width: 32px !important;
+        height: 32px !important;
+    }
+}
+
+.btn-contact-center {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    font-weight: 600 !important;
+    text-align: center !important;
+    width: 100%;
+}
 </style>
+
+<script>
+function showContactInfo() {
+    const modal = document.createElement('div');
+    modal.className = 'contact-modal';
+    modal.innerHTML = `
+        <div class="contact-modal-content">
+            <div class="contact-modal-header">
+                <button class="close-contact-modal" onclick="closeContactModal()">&times;</button>
+                <h3 style="font-family: 'Playfair Display', serif; font-weight: 400; letter-spacing: 1px;">Thông tin liên hệ</h3>
+            </div>
+            <div class="contact-modal-body">
+                <div class="contact-info-grid">
+                    <div class="contact-info-block">
+                        <div class="contact-info-icon">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div class="contact-info-content">
+                            <h4>EMCwood Store</h4>
+                            <p>Công ty TNHH EMCwood<br>Chuyên cung cấp sản phẩm gỗ chất lượng cao</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-info-block">
+                        <div class="contact-info-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="contact-info-content">
+                            <h4>Địa chỉ</h4>
+                            <p>123 Đường ABC, Quận XYZ<br>TP. Hồ Chí Minh, Việt Nam</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-info-block">
+                        <div class="contact-info-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div class="contact-info-content">
+                            <h4>Điện thoại & Zalo</h4>
+                            <p>090-123-4567<br>Hỗ trợ 24/7</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-info-block">
+                        <div class="contact-info-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="contact-info-content">
+                            <h4>Giờ làm việc</h4>
+                            <p>Thứ 2 - Thứ 7: 8:00 - 18:00<br>Chủ nhật: 9:00 - 16:00</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="social-links">
+                    <a href="https://facebook.com/emcwood" target="_blank" class="social-link-contact facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="https://instagram.com/emcwood" target="_blank" class="social-link-contact instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="https://zalo.me/0901234567" target="_blank" class="social-link-contact zalo">
+                        <i class="fab fa-facebook-messenger"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    modal.style.display = 'block';
+    
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            closeContactModal();
+        }
+    });
+}
+
+function closeContactModal() {
+    const modal = document.querySelector('.contact-modal');
+    if (modal) {
+        modal.remove();
+    }
+}
+</script>
 
 <!-- Hero Section -->
 <section class="hero-section">
@@ -567,7 +916,7 @@ unset($product);
                         <div class="hero-price"><?php echo number_format($productModel->getCurrentPrice($featuredProduct)); ?>₫</div>
                         <div class="hero-original-price"><?php echo number_format($productModel->getOriginalPrice($featuredProduct)); ?>₫</div>
                         <div class="hero-expiry">23% OFF – Valid this month</div>
-                        <a href="index.php?page=product&id=<?php echo $featuredProduct['id']; ?>" class="btn btn-primary btn-lg">
+                        <a href="/go/product?id=<?php echo $featuredProduct['id']; ?>" class="btn btn-primary btn-lg">
                             Mua ngay
                         </a>
                     <?php else: ?>
@@ -577,7 +926,7 @@ unset($product);
                         <div class="hero-price">32,990,000₫</div>
                         <div class="hero-original-price">42,897,000₫</div>
                         <div class="hero-expiry">23% OFF – Valid this month</div>
-                        <a href="index.php?page=products" class="btn btn-primary btn-lg">
+                        <a href="/go/products" class="btn btn-primary btn-lg">
                             Mua ngay
                         </a>
                     <?php endif; ?>
@@ -608,7 +957,7 @@ unset($product);
                 <h3 class="section-title">Sản phẩm mới</h3>
             </div>
             <div class="col-md-6 text-end">
-                <a href="index.php?page=products&new=1" class="view-more-link">Xem thêm <i class="fas fa-arrow-right ms-1"></i></a>
+                <a href="/go/products&new=1" class="view-more-link">Xem thêm <i class="fas fa-arrow-right ms-1"></i></a>
             </div>
         </div>
         
@@ -616,33 +965,34 @@ unset($product);
             <?php foreach($newProducts as $product): ?>
             <div class="col-lg-3 col-md-6 mb-4">
                 <div class="product-card" data-product-id="<?php echo $product['id']; ?>">
-                    <a href="index.php?page=product&id=<?php echo $product['id']; ?>" class="product-link">
-                        <div class="product-image">
+                    <div class="product-image">
+                        <a href="/go/product?id=<?php echo $product['id']; ?>" class="product-link">
                             <?php if (!empty($product['gallery'])): ?>
                                 <img src="<?php echo htmlspecialchars($product['gallery'][0]['image_path']); ?>" alt="<?php echo htmlspecialchars($product['name']); ?>">
                             <?php else: ?>
                                 <img src="assets/uploads/product-default.jpg" alt="No image">
                             <?php endif; ?>
-                            
-                            <?php 
-                            $discountPercent = $productModel->getDiscountPercent($product);
-                            if($discountPercent > 0): 
-                            ?>
-                            <div class="discount-badge">-<?php echo $discountPercent; ?>%</div>
+                        </a>
+                        
+                        <?php 
+                        $discountPercent = $productModel->getDiscountPercent($product);
+                        if($discountPercent > 0): 
+                        ?>
+                        <div class="discount-badge">-<?php echo $discountPercent; ?>%</div>
+                        <?php endif; ?>
+                    </div>
+                    
+                    <div class="product-info">
+                        <h5 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h5>
+                        <div class="product-price">
+                            <span class="current-price"><?php echo number_format($productModel->getCurrentPrice($product)); ?>₫</span>
+                            <?php if($productModel->getDiscountPercent($product) > 0): ?>
+                            <span class="original-price"><?php echo number_format($productModel->getOriginalPrice($product)); ?>₫</span>
                             <?php endif; ?>
                         </div>
-                        
-                        <div class="product-info">
-                            <h5 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h5>
-                            <div class="product-price">
-                                <span class="current-price"><?php echo number_format($productModel->getCurrentPrice($product)); ?>₫</span>
-                                <?php if($productModel->getDiscountPercent($product) > 0): ?>
-                                <span class="original-price"><?php echo number_format($productModel->getOriginalPrice($product)); ?>₫</span>
-                                <?php endif; ?>
-                            </div>
-                            <div class="product-sales">Đã bán <?php echo $product['sold_count'] ?? 0; ?></div>
-                        </div>
-                    </a>
+                        <div class="product-sales">Đã bán <?php echo $product['sold_count'] ?? 0; ?></div>
+                        <button class="btn btn-primary btn-contact-center" onclick="showContactInfo()">Liên hệ ngay</button>
+                    </div>
                 </div>
             </div>
             <?php endforeach; ?>
@@ -658,7 +1008,7 @@ unset($product);
                 <h3 class="section-title">Bán chạy nhất</h3>
             </div>
             <div class="col-md-6 text-end">
-                <a href="index.php?page=products&bestseller=1" class="view-more-link">Xem thêm <i class="fas fa-arrow-right ms-1"></i></a>
+                <a href="/go/products&bestseller=1" class="view-more-link">Xem thêm <i class="fas fa-arrow-right ms-1"></i></a>
             </div>
         </div>
         
@@ -666,33 +1016,34 @@ unset($product);
             <?php foreach($bestSellers as $product): ?>
             <div class="col-lg-3 col-md-6 mb-4">
                 <div class="product-card" data-product-id="<?php echo $product['id']; ?>">
-                    <a href="index.php?page=product&id=<?php echo $product['id']; ?>" class="product-link">
-                        <div class="product-image">
+                    <div class="product-image">
+                        <a href="/go/product?id=<?php echo $product['id']; ?>" class="product-link">
                             <?php if (!empty($product['gallery'])): ?>
                                 <img src="<?php echo htmlspecialchars($product['gallery'][0]['image_path']); ?>" alt="<?php echo htmlspecialchars($product['name']); ?>">
                             <?php else: ?>
                                 <img src="assets/uploads/product-default.jpg" alt="No image">
                             <?php endif; ?>
-                            
-                            <?php 
-                            $discountPercent = $productModel->getDiscountPercent($product);
-                            if($discountPercent > 0): 
-                            ?>
-                            <div class="discount-badge">-<?php echo $discountPercent; ?>%</div>
+                        </a>
+                        
+                        <?php 
+                        $discountPercent = $productModel->getDiscountPercent($product);
+                        if($discountPercent > 0): 
+                        ?>
+                        <div class="discount-badge">-<?php echo $discountPercent; ?>%</div>
+                        <?php endif; ?>
+                    </div>
+                    
+                    <div class="product-info">
+                        <h5 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h5>
+                        <div class="product-price">
+                            <span class="current-price"><?php echo number_format($productModel->getCurrentPrice($product)); ?>₫</span>
+                            <?php if($productModel->getDiscountPercent($product) > 0): ?>
+                            <span class="original-price"><?php echo number_format($productModel->getOriginalPrice($product)); ?>₫</span>
                             <?php endif; ?>
                         </div>
-                        
-                        <div class="product-info">
-                            <h5 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h5>
-                            <div class="product-price">
-                                <span class="current-price"><?php echo number_format($productModel->getCurrentPrice($product)); ?>₫</span>
-                                <?php if($productModel->getDiscountPercent($product) > 0): ?>
-                                <span class="original-price"><?php echo number_format($productModel->getOriginalPrice($product)); ?>₫</span>
-                                <?php endif; ?>
-                            </div>
-                            <div class="product-sales">Đã bán <?php echo $product['sold_count'] ?? 0; ?></div>
-                        </div>
-                    </a>
+                        <div class="product-sales">Đã bán <?php echo $product['sold_count'] ?? 0; ?></div>
+                        <button class="btn btn-primary btn-contact-center" onclick="showContactInfo()">Liên hệ ngay</button>
+                    </div>
                 </div>
             </div>
             <?php endforeach; ?>
@@ -716,7 +1067,7 @@ unset($product);
                     </div>
                     <h5 class="store-feature-title">Hot Deals</h5>
                     <p class="store-feature-subtitle">Giảm giá sốc hàng ngày</p>
-                    <a href="index.php?page=store" class="store-feature-link">Xem ngay <i class="fas fa-arrow-right ms-1"></i></a>
+                    <a href="/go/store#hot-deals" class="store-feature-link">Xem ngay <i class="fas fa-arrow-right ms-1"></i></a>
                 </div>
             </div>
             <div class="col-lg-3 col-md-6 mb-4">
@@ -726,7 +1077,7 @@ unset($product);
                     </div>
                     <h5 class="store-feature-title">Bán chạy nhất</h5>
                     <p class="store-feature-subtitle">Sản phẩm được yêu thích</p>
-                    <a href="index.php?page=store" class="store-feature-link">Xem ngay <i class="fas fa-arrow-right ms-1"></i></a>
+                    <a href="/go/store#best-sellers" class="store-feature-link">Xem ngay <i class="fas fa-arrow-right ms-1"></i></a>
                 </div>
             </div>
             <div class="col-lg-3 col-md-6 mb-4">
@@ -736,7 +1087,7 @@ unset($product);
                     </div>
                     <h5 class="store-feature-title">Gợi ý cho bạn</h5>
                     <p class="store-feature-subtitle">Phù hợp với sở thích</p>
-                    <a href="index.php?page=store" class="store-feature-link">Xem ngay <i class="fas fa-arrow-right ms-1"></i></a>
+                    <a href="/go/store#suggested" class="store-feature-link">Xem ngay <i class="fas fa-arrow-right ms-1"></i></a>
                 </div>
             </div>
             <div class="col-lg-3 col-md-6 mb-4">
@@ -746,16 +1097,16 @@ unset($product);
                     </div>
                     <h5 class="store-feature-title">Sản phẩm mới</h5>
                     <p class="store-feature-subtitle">Cập nhật hàng ngày</p>
-                    <a href="index.php?page=store" class="store-feature-link">Xem ngay <i class="fas fa-arrow-right ms-1"></i></a>
+                    <a href="/go/store#new-products" class="store-feature-link">Xem ngay <i class="fas fa-arrow-right ms-1"></i></a>
                 </div>
             </div>
         </div>
         
         <div class="text-center mt-4">
-            <a href="index.php?page=store" class="btn btn-primary btn-lg me-3">
+            <a href="/go/store" class="btn btn-primary btn-lg me-3">
                 <i class="fas fa-store me-2"></i>Khám phá Store
             </a>
-            <a href="index.php?page=products" class="btn btn-outline-dark btn-lg">
+            <a href="/go/products" class="btn btn-outline-dark btn-lg">
                 <i class="fas fa-shopping-cart me-2"></i>Xem tất cả sản phẩm
             </a>
         </div>
@@ -822,21 +1173,21 @@ unset($product);
         <div class="row">
             <div class="col-lg-4 col-md-6 mb-4">
                 <div class="review-card">
-                    <img src="assets/uploads/review-1.jpg" alt="Review 1" class="review-image">
+                    <img src="https://cdn-icons-png.flaticon.com/512/4140/4140048.png" alt="Avatar Nguyễn Văn A" class="review-avatar">
                     <h5 class="reviewer-name">Nguyễn Văn A</h5>
                     <p class="review-text">"Sản phẩm gỗ chất lượng rất tốt, giao hàng nhanh chóng và nhân viên phục vụ rất nhiệt tình. Tôi rất hài lòng!"</p>
                 </div>
             </div>
             <div class="col-lg-4 col-md-6 mb-4">
                 <div class="review-card">
-                    <img src="assets/uploads/review-2.jpg" alt="Review 2" class="review-image">
+                    <img src="https://cdn-icons-png.flaticon.com/512/4140/4140037.png" alt="Avatar Trần Thị B" class="review-avatar">
                     <h5 class="reviewer-name">Trần Thị B</h5>
                     <p class="review-text">"Gỗ đẹp, giá cả hợp lý. Đã mua nhiều lần và luôn hài lòng với chất lượng sản phẩm."</p>
                 </div>
             </div>
             <div class="col-lg-4 col-md-6 mb-4">
                 <div class="review-card">
-                    <img src="assets/uploads/review-3.jpg" alt="Review 3" class="review-image">
+                    <img src="https://cdn-icons-png.flaticon.com/512/4140/4140051.png" alt="Avatar Lê Văn C" class="review-avatar">
                     <h5 class="reviewer-name">Lê Văn C</h5>
                     <p class="review-text">"Chất lượng gỗ vượt trội so với giá tiền. Sẽ tiếp tục ủng hộ shop trong tương lai."</p>
                 </div>
